@@ -1,0 +1,82 @@
+# Vaani – multilingual inbound voice agent (AUreka UC3 prototype)
+
+Vaani answers AU Small Finance Bank's inbound calls in English, Hindi and Hinglish. It follows the
+caller's language turn by turn (no "press 1 for Hindi"), answers product questions only from the
+approved knowledge base and rates sheet, fetches the caller's own data from a **simulated** bank,
+performs card actions only after verification and an explicit yes, and hands over to a human with
+the full context. Every interaction is written to a hash-chained audit trail and a reporting database.
+
+> All customer data and bank actions are simulated, built from the organiser's dummy data.
+> Responses from the mock bank carry `"simulated": true` and the UI is labelled accordingly.
+
+## What's in the box
+
+| Area | Where |
+|---|---|
+| Live call: caller softphone, conversation, control room (decisions, policy, latency, language ribbon) | `/` |
+| Human agent desk: waiting transfers with context, accept the live call (audio or typed) | `/agent` |
+| Reports: containment, resolution, CSAT, unresolved needs, KB gaps, high-friction calls | `/dashboard` |
+| Audit trail viewer for any call (hash-chain verification, JSON download) | `/audit/<call_id>` |
+| Benchmark over the organiser's test cases, multi-turn, Hinglish, language switch, security | `bench/` |
+
+## Quick start (laptop, no GPU)
+
+Requirements: Python 3.11+, `ffmpeg`, Chrome or Edge (microphone + 16 kHz audio context).
+
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                     # then put your API key in .env (see below)
+python -m scripts.load_bank                               # Excel -> simulated bank DB (+ data/validation_report.md)
+python -m scripts.build_kb                                # KB .docx -> product chunks
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Open http://localhost:8000, pick a caller, press **Start call** and talk. Open http://localhost:8000/agent
+in a second tab to take transferred calls.
+
+### Choosing models (all open-weights, all swappable in `.env`)
+
+| Piece | Laptop default | Fully local option | AWS sandbox (final day) |
+|---|---|---|---|
+| Understanding + KB answers | `gpt-oss-20b` via an OpenAI-compatible API (e.g. Groq) | Ollama/vLLM (`LLM_BASE_URL=http://localhost:11434/v1`) | `LLM_PROVIDER=bedrock`, `openai.gpt-oss-20b-1:0` |
+| Speech to text | `whisper-large-v3-turbo` via OpenAI-compatible API | `STT_PROVIDER=faster_whisper` (CPU, `small`) | `STT_PROVIDER=aws_transcribe` (multi-language en-IN/hi-IN) |
+| Speech out | Kokoro-82M on CPU (`pip install -r requirements-local-models.txt`, plus `espeak-ng`) | same | `TTS_PROVIDER=polly` (Kajal, bilingual) |
+| Zero-install fallback | `TTS_PROVIDER=browser`, `STT_PROVIDER=none` (type), `LLM_PROVIDER=none` (rules) | | |
+
+Without any key, the app still runs: understanding falls back to the deterministic parser and the
+caller can type. Check what is active at `/api/health`.
+
+### Demo customers (from the dummy data)
+
+| Caller | Mobile | Good for | Verify with last 4 |
+|---|---|---|---|
+| Anjali Sharma | 7107420369 | 2 accounts, FD, loan, debit + Zenith+ credit card | 3257 (debit) |
+| Kunjesh Mishra | 8577691630 | salary credits, Royale + Vikaas, Zenith+ | 5464 (debit) |
+| Amit Kumar | 9085812759 | Laksya card (fee not in KB → honest "don't know") | 4861 |
+| "Unregistered number" | 9000000001 | caller must give the mobile; OTP before any disclosure | – |
+
+The OTP is shown as a **simulated SMS** on the demo phone (`SHOW_DEMO_OTP=1`).
+
+## Tests and benchmark
+
+```bash
+pytest -q                                  # unit + journey tests (no network needed)
+python -m bench.run_bench                  # organiser test cases (EN + HI), multi-turn, Hinglish, switch, security
+LLM_PROVIDER=none python -m bench.run_bench    # deterministic rules-only baseline
+python -m bench.audio_bench                # STT WER / language ID / latency on the 3 provided recordings
+python -m scripts.demo_call                # the 4 required journeys in one call -> docs/sample_audit_trail.json
+python -m scripts.chat_cli --ani 7107420369    # talk to the agent in the terminal (#3257 = keypad)
+```
+
+Results are written to `docs/EVALUATION_RESULTS.md`.
+
+## Documentation
+
+- `docs/ARCHITECTURE.md` – components, call flow, control layer, data flow
+- `docs/DEMO_SCRIPT.md` – a 6-minute live demo covering all required journeys
+- `docs/AWS_MIGRATION.md` – moving to the AUreka AWS sandbox (no GPU, USD 100 budget)
+- `docs/DATA_AND_KB_FINDINGS.md` – what the dummy data and KB do and don't contain, and how the agent handles it
+- `docs/LIMITATIONS_AND_RISKS.md` – known limitations, risks, third-party models and services
+- `docs/EVALUATION_RESULTS.md` – latest benchmark output
+- `docs/sample_audit_trail.json` – a complete audit trail of the scripted demo call
