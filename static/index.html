@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaani – inbound voice agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>Vaani</h1>
+  <span class="sub">Multilingual inbound voice agent · AU Small Finance Bank prototype</span>
+  <span class="sim-tag" title="All customer data and bank actions are simulated">Simulated bank data</span>
+  <nav><a href="/">Call</a><a href="/agent">Agent desk</a><a href="/dashboard">Reports</a></nav>
+</header>
+
+<main class="layout">
+  <!-- caller phone -->
+  <section class="panel phone" aria-label="Caller phone">
+    <h2>Caller phone</h2>
+    <label for="ani">Call from</label>
+    <select id="ani"></select>
+    <label for="mode">Input</label>
+    <select id="mode">
+      <option value="voice">Speak (microphone)</option>
+      <option value="text">Type only</option>
+    </select>
+    <button id="callbtn" class="callbtn">Start call</button>
+    <div class="callstate" id="callstate"><span class="mic" id="mic"></span>Not connected</div>
+
+    <h3>Keypad</h3>
+    <div class="keypad" id="keypad"></div>
+    <div class="keyrow">
+      <input id="keys" type="text" inputmode="numeric" autocomplete="off" aria-label="Keypad digits" readonly>
+      <button id="sendkeys">Send</button>
+    </div>
+    <div class="expect" id="expect"></div>
+
+    <div class="sms" id="sms" role="status" aria-live="polite"></div>
+
+    <div class="typed">
+      <input id="typed" type="text" placeholder="Or type what the caller says" aria-label="Type a caller message">
+      <button id="sendtyped">Say</button>
+    </div>
+  </section>
+
+  <!-- conversation -->
+  <section class="panel convo" aria-label="Conversation">
+    <h2>Conversation</h2>
+    <div class="legend"><span><i style="background:var(--teal)"></i>English turn</span><span><i style="background:var(--saffron)"></i>Hindi turn</span><span><i style="background:linear-gradient(var(--saffron) 50%,var(--teal) 50%)"></i>Hinglish turn</span></div>
+    <div class="ribbon" id="ribbon" aria-label="Language of each caller turn"></div>
+    <div class="msgs" id="msgs" aria-live="polite">
+      <p class="empty" id="empty">Pick a caller number and start the call. Speak in English, Hindi or a mix: Vaani follows your language turn by turn.</p>
+    </div>
+  </section>
+
+  <!-- control room -->
+  <aside class="panel room" aria-label="Control room">
+    <h2>Control room</h2>
+    <div class="row"><span>Call</span><b id="callid">–</b></div>
+    <div class="row"><span>Models</span><b id="providers">–</b></div>
+    <div class="row"><span>Reply language</span><b id="replylang">–</b></div>
+    <h3>Verification</h3>
+    <div class="steps" id="steps"><div>Anonymous</div><div>Identified</div><div>Verified</div><div>Step-up OTP</div></div>
+    <h3>Last turn latency</h3>
+    <div class="bars" id="bars"><p class="d" style="color:var(--muted);font-size:13px">Appears after the first spoken turn.</p></div>
+    <h3>Demo controls</h3>
+    <div class="toggles">
+      <label><input type="checkbox" id="f-down"> Bank systems unavailable</label>
+      <label><input type="checkbox" id="f-slow"> Slow bank responses (2.5 s)</label>
+      <button class="btn-quiet" id="reset">Reset card blocks and settings</button>
+    </div>
+    <h3>Decisions and system calls <a id="auditlink" href="#" style="font-weight:400;font-size:13px;display:none">Open audit trail</a></h3>
+    <div class="feed" id="feed"></div>
+  </aside>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

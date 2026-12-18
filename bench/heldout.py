@@ -1,0 +1,48 @@
+"""Held-out paraphrases, written separately from the organiser's cases and NOT used to tune
+the rule parser. They estimate how well understanding generalises beyond the official set.
+Intent-only check (behaviour depends on the benchmark customer's data)."""
+from __future__ import annotations
+
+HELDOUT: list[tuple[str, str, set[str]]] = [
+    # (lang, text, acceptable intents)
+    ("en", "Could you check what's sitting in my savings right now?", {"balance"}),
+    ("en", "What's left in my account after today's payment?", {"balance", "transactions"}),
+    ("en", "When will my fixed deposit be paid out?", {"fd_info"}),
+    ("en", "What rate is my deposit earning?", {"fd_info"}),
+    ("en", "How much do I still owe on the loan?", {"loan_info"}),
+    ("en", "What date does my next instalment go out?", {"loan_info"}),
+    ("en", "What's my card bill this month?", {"cc_info"}),
+    ("en", "How much more can I spend on my credit card?", {"cc_info"}),
+    ("en", "Someone stole my wallet with my debit card in it, please stop the card.", {"card_block"}),
+    ("en", "Switch off ATM withdrawals on my debit card.", {"card_controls"}),
+    ("en", "Turn shop payments back on for my debit card.", {"card_controls"}),
+    ("en", "Show me my last three transactions.", {"transactions"}),
+    ("en", "Did my salary come in this month?", {"transactions"}),
+    ("en", "There's a debit I never made, what do I do?", {"txn_dispute"}),
+    ("en", "Give me an overview of everything I hold with you.", {"relationship_summary"}),
+    ("en", "What are the documents needed for a home loan?", {"kb_question"}),
+    ("en", "Which savings account has no minimum balance?", {"kb_question"}),
+    ("en", "What's the FD rate for senior citizens for two years?", {"kb_question"}),
+    ("en", "I'd like to speak with a human, please.", {"transfer_request"}),
+    ("en", "This is useless, nothing is working.", {"frustration", "transfer_request"}),
+    ("hi", "मेरे खाते में अभी कितना पैसा है?", {"balance"}),
+    ("hi", "मेरी FD का ब्याज दर कितना है?", {"fd_info"}),
+    ("hi", "मेरे लोन की कितनी किस्तें बची हैं?", {"loan_info"}),
+    ("hi", "क्रेडिट कार्ड का बिल कब तक भरना है?", {"cc_info"}),
+    ("hi", "मेरा डेबिट कार्ड चोरी हो गया है, उसे बंद कर दो।", {"card_block"}),
+    ("hi", "डेबिट कार्ड पर ATM से पैसे निकालना बंद कर दीजिए।", {"card_controls"}),
+    ("hi", "पिछले हफ्ते के मेरे ट्रांजैक्शन बताइए।", {"transactions"}),
+    ("hi", "पर्सनल लोन पर ब्याज कितना लगता है?", {"kb_question"}),
+    ("hi", "मुझे किसी अधिकारी से बात करनी है।", {"transfer_request"}),
+    ("hi", "मेरे सारे खातों और FD का कुल हिसाब बताइए।", {"relationship_summary", "balance"}),
+    ("hinglish", "Mera balance kitna hai abhi?", {"balance"}),
+    ("hinglish", "Meri FD kab mature hogi?", {"fd_info"}),
+    ("hinglish", "Loan ka kitna baaki hai?", {"loan_info"}),
+    ("hinglish", "Credit card ka outstanding kitna hai?", {"cc_info"}),
+    ("hinglish", "Mera card kho gaya, block kar do please.", {"card_block"}),
+    ("hinglish", "Debit card pe online payment band kar do.", {"card_controls"}),
+    ("hinglish", "Kal kitne paise kate the mere account se?", {"transactions"}),
+    ("hinglish", "Zero balance account kaunsa hai aapke paas?", {"kb_question"}),
+    ("hinglish", "Mujhe agent se baat karni hai.", {"transfer_request"}),
+    ("hinglish", "Mere saare products ka summary de do.", {"relationship_summary"}),
+]

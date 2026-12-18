@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaani – audit trail</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>Audit trail</h1>
+  <span class="sub" id="cid"></span>
+  <nav><a href="/">Call</a><a href="/agent">Agent desk</a><a href="/dashboard">Reports</a></nav>
+</header>
+<div class="wrap">
+  <section class="panel">
+    <div id="summary"></div>
+    <p><a id="dl" href="#">Download as JSON</a></p>
+    <div id="events"></div>
+  </section>
+</div>
+<script>
+const id = location.pathname.split("/").pop();
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+document.getElementById("cid").textContent = id;
+fetch(`/api/calls/${id}`).then((r) => r.json()).then((c) => {
+  const blob = new Blob([JSON.stringify(c, null, 2)], { type: "application/json" });
+  const a = document.getElementById("dl"); a.href = URL.createObjectURL(blob); a.download = `${id}.json`;
+  document.getElementById("summary").innerHTML = `
+    <p><span class="${c.chain_valid ? "chain-ok" : "chain-bad"}">${c.chain_valid ? "Hash chain verified: no record has been altered." : "Hash chain broken: records were altered."}</span></p>
+    <table><tbody>
+      <tr><th>Started</th><td>${esc(c.started_at)}</td><th>Ended</th><td>${esc(c.ended_at || "in progress")}</td></tr>
+      <tr><th>Caller number</th><td>${esc(c.ani_masked)}</td><th>Verification level</th><td>${esc(c.auth_level)}</td></tr>
+      <tr><th>Outcome</th><td>${esc(c.outcome)}</td><th>Transferred to</th><td>${esc(c.department || "–")}</td></tr>
+      <tr><th>Languages</th><td>${esc(c.languages)}</td><th>Rating</th><td>${esc(c.csat ?? "–")}</td></tr>
+      <tr><th>Summary</th><td colspan="3">${esc(c.summary)}</td></tr>
+    </tbody></table>`;
+  document.getElementById("events").innerHTML = `<h3>${c.events.length} records</h3><table><thead><tr><th>#</th><th>Time</th><th>Record</th><th>Details</th><th>Hash</th></tr></thead><tbody>${
+    c.events.map((e) => `<tr><td>${e.seq}</td><td>${esc(e.ts.slice(11, 23))}</td><td>${esc(e.type)}</td><td><pre>${esc(JSON.stringify(e.payload))}</pre></td><td title="${esc(e.hash)}">${esc(e.hash.slice(0, 10))}</td></tr>`).join("")}</tbody></table>`;
+});
+</script>
+</body>
+</html>

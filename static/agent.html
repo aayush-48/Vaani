@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaani – agent desk</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>Agent desk</h1>
+  <span class="sub">Calls transferred by Vaani, with everything already checked</span>
+  <nav><a href="/">Call</a><a href="/agent">Agent desk</a><a href="/dashboard">Reports</a></nav>
+</header>
+<div class="wrap grid2">
+  <section class="panel">
+    <h2>Waiting calls</h2>
+    <div id="queue"><p class="empty">No calls waiting. When Vaani transfers a call, it appears here with its context.</p></div>
+  </section>
+  <section class="panel">
+    <h2 id="ctx-title">Call context</h2>
+    <div id="ctx"><p class="empty">Select a waiting call to see who is calling, what they asked and what Vaani already checked.</p></div>
+    <div id="live" style="display:none">
+      <h3>Live call</h3>
+      <div class="row" style="display:flex;gap:8px;align-items:center">
+        <button class="callbtn" id="accept" style="width:auto;padding:10px 20px">Accept call</button>
+        <button class="btn-quiet" id="mute" disabled>Mute microphone</button>
+        <button class="btn-quiet" id="endcall" disabled>End call</button>
+      </div>
+      <div class="msgs" id="talk" style="margin-top:12px"></div>
+      <div class="typed"><input id="say" type="text" placeholder="Type to speak to the caller (if you have no microphone)" aria-label="Message to caller"><button id="saybtn">Speak</button></div>
+    </div>
+  </section>
+</div>
+<script type="module" src="/static/agent.js"></script>
+</body>
+</html>

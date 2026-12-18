@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaani – reports</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>Reports</h1>
+  <span class="sub">Where callers get stuck, and what Vaani couldn't resolve</span>
+  <nav><a href="/">Call</a><a href="/agent">Agent desk</a><a href="/dashboard">Reports</a></nav>
+</header>
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="cols2">
+    <section class="panel"><h2>Unresolved needs</h2><div id="unres"></div><h3>Questions not in approved knowledge</h3><div id="kbnf"></div></section>
+    <section class="panel"><h2>Highest-friction calls</h2><div id="friction"></div></section>
+    <section class="panel"><h2>Requests by type</h2><div id="intents"></div></section>
+    <section class="panel"><h2>Transfers by team</h2><div id="esc"></div><h3>Languages heard</h3><div id="langs"></div></section>
+  </div>
+  <section class="panel" style="margin-top:18px"><h2>Recent calls</h2><div id="calls"></div></section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pct = (x) => (x == null ? "–" : Math.round(x * 100) + "%");
+function table(rows, head) {
+  if (!rows.length) return '<p class="empty" style="margin:8px 0">Nothing yet. Make a few calls to see data here.</p>';
+  return `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td class="${i && typeof c === "number" ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+async function load() {
+  const a = await fetch("/api/analytics").then((r) => r.json());
+  const k = [["Calls completed", a.calls], ["Handled without transfer", pct(a.containment_rate)], ["Resolved", pct(a.resolution_rate)],
+    ["Average rating (1–5)", a.avg_csat ?? "–"], ["Calls with a language switch", a.calls_with_language_switch], ["Average turn time", a.avg_turn_ms ? a.avg_turn_ms + " ms" : "–"],
+    ["Blocked by policy", a.policy_denials]];
+  $("kpis").innerHTML = k.map(([l, v]) => `<div class="kpi"><div class="v">${esc(v)}</div><div class="l">${l}</div></div>`).join("");
+  $("unres").innerHTML = table(Object.entries(a.unresolved_needs).map(([n, c]) => [esc(n.replaceAll("_", " ")), c]), ["Need", "Calls"]);
+  $("kbnf").innerHTML = table(a.kb_questions_not_found.map((q) => [esc(q)]), ["Question"]);
+  $("friction").innerHTML = table(a.high_friction_calls.map((c) => [`<a href="/audit/${esc(c.call_id)}">${esc(c.call_id)}</a>`, esc(c.intents.join(", ")), c.friction, esc(c.outcome)]), ["Call", "Asked about", "Friction", "Outcome"]);
+  $("intents").innerHTML = table(Object.entries(a.intents).sort((x, y) => y[1].count - x[1].count).map(([i, d]) => [esc(i), d.count, d.fallbacks]), ["Request", "Count", "Understood by fallback rules"]);
+  $("esc").innerHTML = table(Object.entries(a.escalations_by_department).map(([d, n]) => [esc(d), n]), ["Team", "Transfers"]);
+  $("langs").innerHTML = table(Object.entries(a.languages).map(([l, n]) => [esc(l), n]), ["Language", "Calls"]);
+  const calls = await fetch("/api/calls?limit=30").then((r) => r.json());
+  $("calls").innerHTML = table(calls.map((c) => [`<a href="/audit/${esc(c.call_id)}">${esc(c.call_id)}</a>`, esc((c.started_at || "").slice(0, 19).replace("T", " ")), esc(c.outcome || "in progress"), esc(JSON.parse(c.languages || "[]").join(", ")), c.csat ?? "–"]), ["Call", "Started", "Outcome", "Languages", "Rating"]);
+}
+load();
+setInterval(load, 5000);
+</script>
+</body>
+</html>

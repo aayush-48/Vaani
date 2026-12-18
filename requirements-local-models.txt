@@ -1,0 +1,4 @@
+# optional: open-weights models running locally on CPU
+kokoro>=0.9          # Kokoro-82M TTS (needs espeak-ng installed for Hindi: apt install espeak-ng / brew install espeak-ng)
+soundfile>=0.12
+faster-whisper>=1.0  # local Whisper STT (STT_PROVIDER=faster_whisper)

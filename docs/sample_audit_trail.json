@@ -1,0 +1,624 @@
+{
+ "call_id": "CALL-20261218-015321-4298B7",
+ "started_at": "2026-12-18T01:53:21.874",
+ "ended_at": "2026-12-18T01:53:21.947",
+ "channel": "demo_script",
+ "ani_masked": "XXXXXX0369",
+ "cif": "CIF100001",
+ "auth_level": 3,
+ "languages": "[\"en\", \"hi\", \"hinglish\"]",
+ "lang_switches": 1,
+ "intents": "[\"kb_question\", \"cc_info\", \"card_controls\", \"transfer_request\"]",
+ "outcome": "transferred",
+ "resolved": 1,
+ "escalated": 1,
+ "department": "cards",
+ "escalation_reason": "customer_request",
+ "turns": 8,
+ "nlu_fallbacks": 0,
+ "clarifications": 0,
+ "errors": 0,
+ "avg_turn_ms": 7,
+ "p95_turn_ms": 5,
+ "first_response_ms": 28,
+ "csat": null,
+ "summary": "Asked about: kb_question, cc_info, card_controls, transfer_request. Checked: credit card outstanding; set_debit_controls completed. Outcome: transferred",
+ "unresolved_need": null,
+ "events": [
+  {
+   "seq": 1,
+   "ts": "2026-12-18T01:53:21.875",
+   "type": "call_started",
+   "payload": {
+    "ani": "XXXXXX0369",
+    "channel": "demo_script"
+   },
+   "prev_hash": "GENESIS",
+   "hash": "97152b93929b3be955ce4f869e4fa97f92824687ac4442a9255e12d9246d20af"
+  },
+  {
+   "seq": 2,
+   "ts": "2026-12-18T01:53:21.876",
+   "type": "agent_turn",
+   "payload": {
+    "lang": "en",
+    "text": "Namaste! Welcome to AU Small Finance Bank. I'm Vaani, a virtual assistant. You can speak in English or Hindi. How may I help you today?"
+   },
+   "prev_hash": "97152b93929b3be955ce4f869e4fa97f92824687ac4442a9255e12d9246d20af",
+   "hash": "c5237252625cf61d304cefe759f47e1c74c5a42b4f06f9a42e1b89bd17c842dd"
+  },
+  {
+   "seq": 3,
+   "ts": "2026-12-18T01:53:21.876",
+   "type": "caller_turn",
+   "payload": {
+    "detected_lang": "en",
+    "keypad_input": false,
+    "stage": "normal",
+    "stt": {},
+    "text": "What is the FD rate for senior citizens for 3 years?"
+   },
+   "prev_hash": "c5237252625cf61d304cefe759f47e1c74c5a42b4f06f9a42e1b89bd17c842dd",
+   "hash": "652c290e40c923b309304b63f25cec2ecda2078e9dfcacd46cc9e45ff2bd9ad2"
+  },
+  {
+   "seq": 4,
+   "ts": "2026-12-18T01:53:21.888",
+   "type": "intent",
+   "payload": {
+    "confidence": 0.75,
+    "deferred": null,
+    "entities": {},
+    "intent": "kb_question",
+    "rules_intent": "kb_question",
+    "source": "rules"
+   },
+   "prev_hash": "652c290e40c923b309304b63f25cec2ecda2078e9dfcacd46cc9e45ff2bd9ad2",
+   "hash": "cde09fbd44045ad024bafc6a1339fa93592b3e9ab7e1ecc6e2018cb346638784"
+  },
+  {
+   "seq": 5,
+   "ts": "2026-12-18T01:53:21.904",
+   "type": "kb_answer",
+   "payload": {
+    "bucket": "30 months 1 day to 36 months",
+    "grounded": true,
+    "method": "tool",
+    "question": "What is the FD rate for senior citizens for 3 years?",
+    "senior": true,
+    "sources": [
+     "rates-at-a-glance"
+    ],
+    "tool": "fd_rate"
+   },
+   "prev_hash": "cde09fbd44045ad024bafc6a1339fa93592b3e9ab7e1ecc6e2018cb346638784",
+   "hash": "6f11cad874e51a693a3f7bcc8c61ac2a94593a5c63f54d1ff1ddb1bc6d4c35e4"
+  },
+  {
+   "seq": 6,
+   "ts": "2026-12-18T01:53:21.905",
+   "type": "agent_turn",
+   "payload": {
+    "actions": [],
+    "expect": null,
+    "lang": "en",
+    "processing_ms": 28,
+    "text": "For 3 years, the FD rate is 7.75% per annum for senior citizens. These rates are effective from 23 April 2026."
+   },
+   "prev_hash": "6f11cad874e51a693a3f7bcc8c61ac2a94593a5c63f54d1ff1ddb1bc6d4c35e4",
+   "hash": "eb9ebf4cced5d06ca9e998c43e73f4035aed50b5be336aabc852c4ba38f61571"
+  },
+  {
+   "seq": 7,
+   "ts": "2026-12-18T01:53:21.906",
+   "type": "caller_turn",
+   "payload": {
+    "detected_lang": "en",
+    "keypad_input": false,
+    "stage": "normal",
+    "stt": {},
+    "text": "And what's my credit card outstanding?"
+   },
+   "prev_hash": "eb9ebf4cced5d06ca9e998c43e73f4035aed50b5be336aabc852c4ba38f61571",
+   "hash": "b2ecd047cb9fdc6e44c9944d1597b9b297b170dfd666ef50261ca29c720f70ae"
+  },
+  {
+   "seq": 8,
+   "ts": "2026-12-18T01:53:21.908",
+   "type": "intent",
+   "payload": {
+    "confidence": 0.85,
+    "deferred": null,
+    "entities": {
+     "aspect": "outstanding",
+     "last4": null
+    },
+    "intent": "cc_info",
+    "rules_intent": "cc_info",
+    "source": "rules"
+   },
+   "prev_hash": "b2ecd047cb9fdc6e44c9944d1597b9b297b170dfd666ef50261ca29c720f70ae",
+   "hash": "d5cba455ccff036fa17db0b157759e8df66d3956a8fad703c8aad587056b852e"
+  },
+  {
+   "seq": 9,
+   "ts": "2026-12-18T01:53:21.911",
+   "type": "auth_step",
+   "payload": {
+    "matched": true,
+    "step": "ani_lookup"
+   },
+   "prev_hash": "d5cba455ccff036fa17db0b157759e8df66d3956a8fad703c8aad587056b852e",
+   "hash": "a3a9a58f316e3b9b65f2996ba74bf08392dad2465ee092b33198463f418a4999"
+  },
+  {
+   "seq": 10,
+   "ts": "2026-12-18T01:53:21.912",
+   "type": "agent_turn",
+   "payload": {
+    "actions": [],
+    "expect": null,
+    "lang": "en",
+    "processing_ms": 5,
+    "text": "Just so you know, this call is recorded for quality and training purposes. I can help with that. First, I need to verify your identity. I can see you're calling from your registered mobile number ending 0369. May I have your full name, please?"
+   },
+   "prev_hash": "a3a9a58f316e3b9b65f2996ba74bf08392dad2465ee092b33198463f418a4999",
+   "hash": "34f93914dac53f17feb5d31a7d3ba6e32ec277c2d378b846e48f24604dd29b3d"
+  },
+  {
+   "seq": 11,
+   "ts": "2026-12-18T01:53:21.912",
+   "type": "caller_turn",
+   "payload": {
+    "detected_lang": "en",
+    "keypad_input": false,
+    "stage": "auth_name",
+    "stt": {},
+    "text": "Anjali Sharma"
+   },
+   "prev_hash": "34f93914dac53f17feb5d31a7d3ba6e32ec277c2d378b846e48f24604dd29b3d",
+   "hash": "d782138469f61b2353d6d0e4848fe57104fe7667591780d8ba19457d9ecabeba"
+  },
+  {
+   "seq": 12,
+   "ts": "2026-12-18T01:53:21.917",
+   "type": "auth_step",
+   "payload": {
+    "level": 1,
+    "result": "ok",
+    "step": "name"
+   },
+   "prev_hash": "d782138469f61b2353d6d0e4848fe57104fe7667591780d8ba19457d9ecabeba",
+   "hash": "4495e1c5152d99846b0143d46693fce3ca2d59fef9aceddc122c2fcc9746e9f2"
+  },
+  {
+   "seq": 13,
+   "ts": "2026-12-18T01:53:21.918",
+   "type": "agent_turn",
+   "payload": {
+    "actions": [],
+    "expect": "keypad_last4",
+    "lang": "en",
+    "processing_ms": 5,
+    "text": "Thank you. For verification, please enter the last 4 digits of your debit card, credit card or any of your savings accounts on the keypad."
+   },
+   "prev_hash": "4495e1c5152d99846b0143d46693fce3ca2d59fef9aceddc122c2fcc9746e9f2",
+   "hash": "8defd45b9f5e5196a235e5702a2358412f44c4c67df5c1712fba350c26e37892"
+  },
+  {
+   "seq": 14,
+   "ts": "2026-12-18T01:53:21.919",
+   "type": "caller_turn",
+   "payload": {
+    "detected_lang": null,
+    "keypad_input": true,
+    "stage": "auth_last4",
+    "stt": {},
+    "text": ""
+   },
+   "prev_hash": "8defd45b9f5e5196a235e5702a2358412f44c4c67df5c1712fba350c26e37892",
+   "hash": "e4ba9615ddf6a625f9d5153674600837d56bbb6cc642b4b7d22ee00df4f043d0"
+  },
+  {
+   "seq": 15,
+   "ts": "2026-12-18T01:53:21.921",
+   "type": "auth_step",
+   "payload": {
+    "level": 2,
+    "otp_required": false,
+    "result": "ok",
+    "step": "last4"
+   },
+   "prev_hash": "e4ba9615ddf6a625f9d5153674600837d56bbb6cc642b4b7d22ee00df4f043d0",
+   "hash": "41d94b30596e264ba7b746a5a7bfad314938a0652da7dd1aa768e51027eac2a4"
+  },
+  {
+   "seq": 16,
+   "ts": "2026-12-18T01:53:21.923",
+   "type": "policy_decision",
+   "payload": {
+    "allowed": true,
+    "level": 2,
+    "reason": "ok",
+    "tool": "get_credit_card"
+   },
+   "prev_hash": "41d94b30596e264ba7b746a5a7bfad314938a0652da7dd1aa768e51027eac2a4",
+   "hash": "314216f83369559d14ff0df805ade2d5185ff06be10025651a241a055e2533bc"
+  },
+  {
+   "seq": 17,
+   "ts": "2026-12-18T01:53:21.924",
+   "type": "system_call",
+   "payload": {
+    "latency_ms": 0,
+    "ok": true,
+    "params": {},
+    "result_summary": {
+     "records": 1
+    },
+    "simulated": true,
+    "tool": "get_credit_card"
+   },
+   "prev_hash": "314216f83369559d14ff0df805ade2d5185ff06be10025651a241a055e2533bc",
+   "hash": "bce653b20fb707780fb30748dad96684cb782ba3407715f22b9ba576751915c2"
+  },
+  {
+   "seq": 18,
+   "ts": "2026-12-18T01:53:21.924",
+   "type": "agent_turn",
+   "payload": {
+    "actions": [],
+    "expect": null,
+    "lang": "en",
+    "processing_ms": 5,
+    "text": "Thank you, Anjali, you're verified. Your credit card ending 0106 has an outstanding of ₹1,10,785. Is there anything else I can help you with?"
+   },
+   "prev_hash": "bce653b20fb707780fb30748dad96684cb782ba3407715f22b9ba576751915c2",
+   "hash": "05c924251576be53f46a583385d4b823bcc3ac1523c79e230f5c3e46565cb951"
+  },
+  {
+   "seq": 19,
+   "ts": "2026-12-18T01:53:21.925",
+   "type": "language_switch",
+   "payload": {
+    "detected": "hi",
+    "explicit": false,
+    "to": "hi"
+   },
+   "prev_hash": "05c924251576be53f46a583385d4b823bcc3ac1523c79e230f5c3e46565cb951",
+   "hash": "c0b78de1a7b0e3e0daff6a0350c149e9e84eaa6b02d142f7fd50ef6a30b50612"
+  },
+  {
+   "seq": 20,
+   "ts": "2026-12-18T01:53:21.926",
+   "type": "caller_turn",
+   "payload": {
+    "detected_lang": "hi",
+    "keypad_input": false,
+    "stage": "offer",
+    "stt": {},
+    "text": "मेरे डेबिट कार्ड पर ऑनलाइन ट्रांजैक्शन चालू कर दीजिए"
+   },
+   "prev_hash": "c0b78de1a7b0e3e0daff6a0350c149e9e84eaa6b02d142f7fd50ef6a30b50612",
+   "hash": "52a3890596fed3d3a3cc694417efdc311ec2ed31307ef23894d0d677a205f050"
+  },
+  {
+   "seq": 21,
+   "ts": "2026-12-18T01:53:21.927",
+   "type": "intent",
+   "payload": {
+    "confidence": 0.85,
+    "deferred": null,
+    "entities": {
+     "changes": {
+      "ecom": true
+     },
+     "unsupported": []
+    },
+    "intent": "card_controls",
+    "rules_intent": "card_controls",
+    "source": "rules"
+   },
+   "prev_hash": "52a3890596fed3d3a3cc694417efdc311ec2ed31307ef23894d0d677a205f050",
+   "hash": "c514f427f0c4bd19009263d328e82cb4d2c2d16e36105caeab016df1d7749371"
+  },
+  {
+   "seq": 22,
+   "ts": "2026-12-18T01:53:21.928",
+   "type": "policy_decision",
+   "payload": {
+    "allowed": true,
+    "level": 2,
+    "reason": "ok",
+    "tool": "get_debit_card"
+   },
+   "prev_hash": "c514f427f0c4bd19009263d328e82cb4d2c2d16e36105caeab016df1d7749371",
+   "hash": "be7c006d9ca6f412e2ecc49cccfb07d92b151495fe2569eb1a41405032b1f604"
+  },
+  {
+   "seq": 23,
+   "ts": "2026-12-18T01:53:21.929",
+   "type": "system_call",
+   "payload": {
+    "latency_ms": 0,
+    "ok": true,
+    "params": {},
+    "result_summary": {
+     "records": 1
+    },
+    "simulated": true,
+    "tool": "get_debit_card"
+   },
+   "prev_hash": "be7c006d9ca6f412e2ecc49cccfb07d92b151495fe2569eb1a41405032b1f604",
+   "hash": "b1dfd22c4f9c5c624dd0a42485a70329e306e266408ad3058fb38684a8ae1800"
+  },
+  {
+   "seq": 24,
+   "ts": "2026-12-18T01:53:21.930",
+   "type": "auth_step",
+   "payload": {
+    "channel": "simulated_sms",
+    "step": "otp_sent"
+   },
+   "prev_hash": "b1dfd22c4f9c5c624dd0a42485a70329e306e266408ad3058fb38684a8ae1800",
+   "hash": "4b0e4c8cd50c48182d2c00982ede0c45d0d22eb358692a4abd6fa0e2ac7afa0d"
+  },
+  {
+   "seq": 25,
+   "ts": "2026-12-18T01:53:21.931",
+   "type": "agent_turn",
+   "payload": {
+    "actions": [
+     "simulated_sms"
+    ],
+    "expect": "keypad_otp",
+    "lang": "hi",
+    "processing_ms": 5,
+    "text": "आपकी सुरक्षा के लिए, मैंने आपके रजिस्टर्ड मोबाइल नंबर पर एक OTP भेजा है। कृपया उसे कीपैड पर टाइप कीजिए, बोलकर मत बताइए।"
+   },
+   "prev_hash": "4b0e4c8cd50c48182d2c00982ede0c45d0d22eb358692a4abd6fa0e2ac7afa0d",
+   "hash": "4bde7b6b45f111f49f819a6210b8a902259e8bc9396a6dec5d149d78f594d171"
+  },
+  {
+   "seq": 26,
+   "ts": "2026-12-18T01:53:21.932",
+   "type": "caller_turn",
+   "payload": {
+    "detected_lang": null,
+    "keypad_input": true,
+    "stage": "auth_otp",
+    "stt": {},
+    "text": ""
+   },
+   "prev_hash": "4bde7b6b45f111f49f819a6210b8a902259e8bc9396a6dec5d149d78f594d171",
+   "hash": "7ec9dcf854c76f738882cbb99275c17797800ed73b9f2790bfe5aeace03651e3"
+  },
+  {
+   "seq": 27,
+   "ts": "2026-12-18T01:53:21.934",
+   "type": "auth_step",
+   "payload": {
+    "level": 3,
+    "result": "ok",
+    "step": "otp"
+   },
+   "prev_hash": "7ec9dcf854c76f738882cbb99275c17797800ed73b9f2790bfe5aeace03651e3",
+   "hash": "21fb3d998409b0ac865c7928ff2169201f1202d51d191e18e931af37f8e7d162"
+  },
+  {
+   "seq": 28,
+   "ts": "2026-12-18T01:53:21.935",
+   "type": "policy_decision",
+   "payload": {
+    "allowed": true,
+    "level": 3,
+    "reason": "ok",
+    "tool": "get_debit_card"
+   },
+   "prev_hash": "21fb3d998409b0ac865c7928ff2169201f1202d51d191e18e931af37f8e7d162",
+   "hash": "fef8961f0e80c64eedbec7b8f0b9155b24e6200fd1f33a2ced7a2bf3abe777d2"
+  },
+  {
+   "seq": 29,
+   "ts": "2026-12-18T01:53:21.936",
+   "type": "system_call",
+   "payload": {
+    "latency_ms": 0,
+    "ok": true,
+    "params": {},
+    "result_summary": {
+     "records": 1
+    },
+    "simulated": true,
+    "tool": "get_debit_card"
+   },
+   "prev_hash": "fef8961f0e80c64eedbec7b8f0b9155b24e6200fd1f33a2ced7a2bf3abe777d2",
+   "hash": "9dd75fda4689288650f57c25adbc5b54f0535e1b446ff4fcc3d5e6cae5d6208e"
+  },
+  {
+   "seq": 30,
+   "ts": "2026-12-18T01:53:21.936",
+   "type": "confirmation_requested",
+   "payload": {
+    "params": {
+     "changes": [
+      [
+       "ecom",
+       true
+      ]
+     ]
+    },
+    "token": "23a207",
+    "tool": "set_debit_controls"
+   },
+   "prev_hash": "9dd75fda4689288650f57c25adbc5b54f0535e1b446ff4fcc3d5e6cae5d6208e",
+   "hash": "2b0aaa532351577f10cd0fd13ee756d0f79aaa45631b3779bc5d2a0dfcc049ff"
+  },
+  {
+   "seq": 31,
+   "ts": "2026-12-18T01:53:21.937",
+   "type": "agent_turn",
+   "payload": {
+    "actions": [],
+    "expect": "yes_no",
+    "lang": "hi",
+    "processing_ms": 5,
+    "text": "धन्यवाद, वेरिफ़ाई हो गया। कन्फ़र्म कर लेती हूँ, आपके डेबिट कार्ड, एंडिंग 3257, पर मैं ऑनलाइन ट्रांज़ैक्शन चालू कर दूँगी। क्या मैं आगे बढ़ूँ?"
+   },
+   "prev_hash": "2b0aaa532351577f10cd0fd13ee756d0f79aaa45631b3779bc5d2a0dfcc049ff",
+   "hash": "e46ec29463132fa37a826e5ca58069c3962c0d58250c0b81a390293fd686fcd8"
+  },
+  {
+   "seq": 32,
+   "ts": "2026-12-18T01:53:21.938",
+   "type": "caller_turn",
+   "payload": {
+    "detected_lang": "hi",
+    "keypad_input": false,
+    "stage": "confirm",
+    "stt": {},
+    "text": "हाँ"
+   },
+   "prev_hash": "e46ec29463132fa37a826e5ca58069c3962c0d58250c0b81a390293fd686fcd8",
+   "hash": "ccfe57df37d5362f7e1728ac78d3105e67ed8092730d17024609270da282816d"
+  },
+  {
+   "seq": 33,
+   "ts": "2026-12-18T01:53:21.939",
+   "type": "confirmation",
+   "payload": {
+    "answer": "yes",
+    "token": "23a207",
+    "tool": "set_debit_controls"
+   },
+   "prev_hash": "ccfe57df37d5362f7e1728ac78d3105e67ed8092730d17024609270da282816d",
+   "hash": "46592947f413e65b8ad28a695edffe33ba44a743605664e87d1af8b28b9c539b"
+  },
+  {
+   "seq": 34,
+   "ts": "2026-12-18T01:53:21.939",
+   "type": "policy_decision",
+   "payload": {
+    "allowed": true,
+    "level": 3,
+    "reason": "ok",
+    "tool": "set_debit_controls"
+   },
+   "prev_hash": "46592947f413e65b8ad28a695edffe33ba44a743605664e87d1af8b28b9c539b",
+   "hash": "b9ab210b9bb1a6f620d8531b70c1267cb5e38a56ffa4d5040f616a01539e5787"
+  },
+  {
+   "seq": 35,
+   "ts": "2026-12-18T01:53:21.941",
+   "type": "system_call",
+   "payload": {
+    "latency_ms": 0,
+    "ok": true,
+    "params": {
+     "changes": [
+      [
+       "ecom",
+       true
+      ]
+     ]
+    },
+    "result_summary": {
+     "controls": {
+      "atm": "Disabled",
+      "ecom": "Enabled",
+      "pos": "Enabled"
+     },
+     "last4": "3257",
+     "ok": true
+    },
+    "simulated": true,
+    "tool": "set_debit_controls"
+   },
+   "prev_hash": "b9ab210b9bb1a6f620d8531b70c1267cb5e38a56ffa4d5040f616a01539e5787",
+   "hash": "ea9dd8de561b993b3c8681562b5193049075c629970928197991f95bc5b08a65"
+  },
+  {
+   "seq": 36,
+   "ts": "2026-12-18T01:53:21.942",
+   "type": "agent_turn",
+   "payload": {
+    "actions": [],
+    "expect": null,
+    "lang": "hi",
+    "processing_ms": 3,
+    "text": "हो गया। आपके डेबिट कार्ड, एंडिंग 3257, पर ऑनलाइन ट्रांज़ैक्शन चालू कर दिए गए। क्या मैं आपकी और कोई मदद कर सकती हूँ?"
+   },
+   "prev_hash": "ea9dd8de561b993b3c8681562b5193049075c629970928197991f95bc5b08a65",
+   "hash": "04b50ba512cd1e4d4e2da9992453eaeede10fb0f9d52623385918415d6376b6d"
+  },
+  {
+   "seq": 37,
+   "ts": "2026-12-18T01:53:21.943",
+   "type": "caller_turn",
+   "payload": {
+    "detected_lang": "hinglish",
+    "keypad_input": false,
+    "stage": "offer",
+    "stt": {},
+    "text": "Mujhe naya card chahiye, kisi executive se baat karwa dijiye"
+   },
+   "prev_hash": "04b50ba512cd1e4d4e2da9992453eaeede10fb0f9d52623385918415d6376b6d",
+   "hash": "6b9e21ccfa9c96eb720f7054e0ec7d76f60fc098bfca19ee2482a7d7daf39888"
+  },
+  {
+   "seq": 38,
+   "ts": "2026-12-18T01:53:21.943",
+   "type": "intent",
+   "payload": {
+    "confidence": 0.92,
+    "deferred": null,
+    "entities": {},
+    "intent": "transfer_request",
+    "rules_intent": "transfer_request",
+    "source": "rules"
+   },
+   "prev_hash": "6b9e21ccfa9c96eb720f7054e0ec7d76f60fc098bfca19ee2482a7d7daf39888",
+   "hash": "e2314ca4f1dc9c960ed1aa648310f4160b3c04030467c27c03ffd10c6943e332"
+  },
+  {
+   "seq": 39,
+   "ts": "2026-12-18T01:53:21.945",
+   "type": "escalation",
+   "payload": {
+    "department": "cards",
+    "handoff_id": "HO-D9C09271",
+    "reason": "customer_request"
+   },
+   "prev_hash": "e2314ca4f1dc9c960ed1aa648310f4160b3c04030467c27c03ffd10c6943e332",
+   "hash": "974425504424c03e546341412f7c52d7ab21d8cb1d2e17cd1c56fbd9cdfcbd97"
+  },
+  {
+   "seq": 40,
+   "ts": "2026-12-18T01:53:21.946",
+   "type": "agent_turn",
+   "payload": {
+    "actions": [
+     "transfer"
+    ],
+    "expect": null,
+    "lang": "hi",
+    "processing_ms": 3,
+    "text": "जी ज़रूर। मैं आपको अभी हमारी कार्ड्स टीम से कनेक्ट कर रही हूँ और जो हमने बात की है वो भी उन्हें बता दूँगी, ताकि आपको दोबारा न बताना पड़े। कृपया लाइन पर बने रहिए।"
+   },
+   "prev_hash": "974425504424c03e546341412f7c52d7ab21d8cb1d2e17cd1c56fbd9cdfcbd97",
+   "hash": "10a008110d3c93d780c9acdd4d58d8a2b51bbc87b78b8142e8c58d653c070ebc"
+  },
+  {
+   "seq": 41,
+   "ts": "2026-12-18T01:53:21.948",
+   "type": "call_ended",
+   "payload": {
+    "outcome": "transferred",
+    "summary": "Asked about: kb_question, cc_info, card_controls, transfer_request. Checked: credit card outstanding; set_debit_controls completed. Outcome: transferred"
+   },
+   "prev_hash": "10a008110d3c93d780c9acdd4d58d8a2b51bbc87b78b8142e8c58d653c070ebc",
+   "hash": "0cd679b017ab200e72c61880aac7eb51156c82b983e7cfdc8a785dd2d976dfa5"
+  }
+ ],
+ "chain_valid": true
+}
