@@ -13,7 +13,8 @@ the full context. Every interaction is written to a hash-chained audit trail and
 
 | Area | Where |
 |---|---|
-| Live call: caller softphone, conversation, control room (decisions, policy, latency, language ribbon) | `/` |
+| Caller's phone: only what a customer sees (call, keypad, SMS, optional captions) | `/` |
+| Operations console: every live call with transcript, decisions, verification, latency, language ribbon, failure drills | `/monitor` |
 | Human agent desk: waiting transfers with context, accept the live call (audio or typed) | `/agent` |
 | Reports: containment, resolution, CSAT, unresolved needs, KB gaps, high-friction calls | `/dashboard` |
 | Audit trail viewer for any call (hash-chain verification, JSON download) | `/audit/<call_id>` |
@@ -32,8 +33,9 @@ python -m scripts.build_kb                                # KB .docx -> product 
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Open http://localhost:8000, pick a caller, press **Start call** and talk. Open http://localhost:8000/agent
-in a second tab to take transferred calls.
+Open http://localhost:8000 (the caller's phone), pick who is calling, press **Call** and talk. Open
+http://localhost:8000/monitor in a second window to watch Vaani's decisions live, and http://localhost:8000/agent
+to take transferred calls.
 
 ### Choosing models (all open-weights, all swappable in `.env`)
 

@@ -128,6 +128,30 @@ class BaseTTS:
                 cache.popitem(last=False)
         return audio
 
+    def save_cache(self, path, tag: str) -> int:
+        import pickle
+        cache = self.__dict__.get("_cache", {})
+        rows = [(k, a.wav, a.text, a.lang) for k, a in cache.items() if a.wav]
+        with open(path, "wb") as f:
+            pickle.dump({"tag": tag, "rows": rows}, f)
+        return len(rows)
+
+    def load_cache(self, path, tag: str) -> int:
+        """Load clips saved at image build time (our own file); ignored if the engine or voices differ."""
+        import pickle
+        try:
+            with open(path, "rb") as f:
+                data = pickle.load(f)
+        except FileNotFoundError:
+            return 0
+        if data.get("tag") != tag:
+            log.info("TTS cache file is for %s, not %s: ignored", data.get("tag"), tag)
+            return 0
+        cache: OrderedDict = self.__dict__.setdefault("_cache", OrderedDict())
+        for key, wav, text, lang in data["rows"]:
+            cache[tuple(key)] = TTSAudio(wav, text, lang, 0)
+        return len(data["rows"])
+
     async def prewarm(self, texts: list[tuple[str, str]]) -> int:
         """Synthesise (text, lang) pairs into the cache in the background; returns how many."""
         if self.client_side or self.name == "none":
@@ -139,6 +163,8 @@ class BaseTTS:
                                                                   if sent.strip() for p in _split_long(sent, 70)]))
             for piece in pieces:
                 # give way to calls: wait while a live synthesis runs or happened in the last 3 s
+                if self.cached(piece, lang) is not None:
+                    continue
                 while self.__dict__.get("_live", 0) or time.perf_counter() - self.__dict__.get("_last_live", 0) < 3:
                     await asyncio.sleep(0.25)
                 try:

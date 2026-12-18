@@ -1,0 +1,8 @@
+# Build the Vaani image with the Kokoro voice baked in.  Used by deploy/cloudrun.sh
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "--build-arg", "WITH_KOKORO=1", "-t", "${_IMAGE}", "."]
+images: ["${_IMAGE}"]
+timeout: 2400s
+options:
+  machineType: E2_HIGHCPU_8

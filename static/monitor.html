@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaani – operations console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="ops">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m9.5 16.2-4-4L4 13.7l5.5 5.5L20.5 8.2 19 6.7z" fill="currentColor"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2" y="9" width="2.4" height="6" rx="1.2"/><rect x="6.4" y="5" width="2.4" height="14" rx="1.2"/><rect x="10.8" y="2" width="2.4" height="20" rx="1.2"/><rect x="15.2" y="6" width="2.4" height="12" rx="1.2"/><rect x="19.6" y="9.5" width="2.4" height="5" rx="1.2"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" fill="currentColor"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 3v2h3.6l-9.8 9.8 1.4 1.4L19 6.4V10h2V3zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z" fill="currentColor"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="/monitor" aria-label="Vaani operations console">
+    <span class="logo"><svg><use href="#i-wave"/></svg></span>
+    <span class="brand-text"><b>Vaani</b><small>Operations console · AU Small Finance Bank prototype</small></span>
+  </a>
+  <nav class="tabs" aria-label="Pages"><a href="/monitor" class="on" aria-current="page">Live calls</a><a href="/agent">Agent desk</a><a href="/dashboard">Reports</a></nav>
+  <span class="conn" id="conn" data-state="off">Connecting…</span>
+  <a class="ops-link" href="/" target="vaani-phone">Caller phone <svg><use href="#i-ext"/></svg></a>
+</header>
+
+<main class="ops-layout">
+  <!-- ============ calls ============ -->
+  <section class="card calls" aria-label="Calls">
+    <div class="card-head"><h2>Calls</h2><span class="hint" id="livecount"></span></div>
+    <div id="calllist" class="calllist">
+      <div class="empty small" id="noCalls">
+        <p><b>No calls yet.</b></p>
+        <p>Open the <a href="/" target="vaani-phone">caller phone</a> and press Call. The call appears here as it rings.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ conversation ============ -->
+  <section class="card convo" aria-label="Conversation">
+    <div class="convo-head">
+      <div class="call-title">
+        <h2 id="ctitle">Conversation</h2>
+        <div class="call-sub"><span class="activity" id="activity" data-state="idle"><i></i><span>No call selected</span></span><span id="csub" class="muted small"></span></div>
+      </div>
+      <div class="ribbon-wrap">
+        <div class="ribbon" id="ribbon" aria-label="Language of each caller turn"></div>
+        <div class="legend"><span><i class="en"></i>English</span><span><i class="hi"></i>Hindi</span><span><i class="hinglish"></i>Hinglish</span></div>
+      </div>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite">
+      <div class="empty" id="empty">
+        <div class="empty-art"><svg><use href="#i-wave"/></svg></div>
+        <h3>Watching the line</h3>
+        <p>When a customer calls, you'll see what they say, what Vaani understood and replied, every verification step and every bank call, as it happens.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ decisions ============ -->
+  <aside class="room" aria-label="Call details">
+    <section class="card">
+      <h2>Verification</h2>
+      <ol class="steps" id="steps">
+        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Anonymous</b><small>General questions only</small></li>
+        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Identified</b><small>Mobile number and name match</small></li>
+        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Verified</b><small>Last 4 digits: can share account details</small></li>
+        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Step-up OTP</b><small>Can block or change cards</small></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Response time <span class="hint">last turn</span></h2>
+      <div class="bars" id="bars"><p class="muted small">Appears after the caller's first spoken turn.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Live decisions</h2><a id="auditlink" href="#" target="_blank" hidden>Audit trail ↗</a></div>
+      <div class="feed" id="feed"><p class="muted small">Every decision, verification step and bank call appears here.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Call</h2>
+      <dl class="facts">
+        <div><dt>Call ID</dt><dd id="callid">–</dd></div>
+        <div><dt>Reply language</dt><dd><span class="lang-chip" id="replylang">–</span></dd></div>
+        <div><dt>Models</dt><dd id="providers" class="small">–</dd></div>
+      </dl>
+    </section>
+
+    <details class="card demo">
+      <summary><h2>Failure drills</h2></summary>
+      <div class="toggles">
+        <label class="switch"><input type="checkbox" id="f-down"><span></span>Bank systems unavailable</label>
+        <label class="switch"><input type="checkbox" id="f-slow"><span></span>Slow bank responses (2.5 s)</label>
+        <button class="btn-quiet" id="reset">Reset card blocks and settings</button>
+      </div>
+    </details>
+  </aside>
+</main>
+<script type="module" src="/static/monitor.js"></script>
+</body>
+</html>

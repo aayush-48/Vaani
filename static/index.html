@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vaani – inbound voice agent</title>
+<title>Vaani – caller phone</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
@@ -17,29 +17,34 @@
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5v6.6L15 12 3 13.9z" fill="currentColor"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m9.5 16.2-4-4L4 13.7l5.5 5.5L20.5 8.2 19 6.7z" fill="currentColor"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2" y="9" width="2.4" height="6" rx="1.2"/><rect x="6.4" y="5" width="2.4" height="14" rx="1.2"/><rect x="10.8" y="2" width="2.4" height="20" rx="1.2"/><rect x="15.2" y="6" width="2.4" height="12" rx="1.2"/><rect x="19.6" y="9.5" width="2.4" height="5" rx="1.2"/></g></symbol>
+  <symbol id="i-cc" viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1z" fill="currentColor"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 3v2h3.6l-9.8 9.8 1.4 1.4L19 6.4V10h2V3zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z" fill="currentColor"/></symbol>
 </svg>
 
-<header class="topbar">
-  <a class="brand" href="/" aria-label="Vaani home">
+<header class="topbar slim">
+  <a class="brand" href="/" aria-label="Vaani caller phone">
     <span class="logo"><svg><use href="#i-wave"/></svg></span>
-    <span class="brand-text"><b>Vaani</b><small>Multilingual voice agent · AU Small Finance Bank prototype</small></span>
+    <span class="brand-text"><b>Vaani</b><small>Caller's phone</small></span>
   </a>
-  <nav class="tabs" aria-label="Pages"><a href="/" class="on" aria-current="page">Call</a><a href="/agent">Agent desk</a><a href="/dashboard">Reports</a></nav>
   <span class="sim-tag" title="All customer data and bank actions are simulated">Simulated bank data</span>
+  <a class="ops-link" href="/monitor" target="vaani-ops">Operations console <svg><use href="#i-ext"/></svg></a>
 </header>
 
-<main class="layout">
-  <!-- ============ caller phone ============ -->
-  <section class="phone" aria-label="Caller phone">
+<main class="caller-stage">
+  <section class="phone solo" aria-label="Caller phone">
     <div class="device">
       <div class="notch" aria-hidden="true"></div>
       <div class="sms" id="sms" role="status" aria-live="polite"></div>
 
-      <!-- before the call: pick who is calling -->
+      <!-- before the call -->
       <div class="screen-pre" id="pre">
-        <p class="eyebrow">Step 1 · Choose who is calling</p>
-        <div class="contacts" id="contacts" role="radiogroup" aria-label="Caller"></div>
-        <p class="eyebrow">Step 2 · How will you talk?</p>
+        <div class="dial-head">
+          <span class="bank-mark"><svg><use href="#i-phone"/></svg></span>
+          <b>AU Bank customer care</b>
+          <small>24×7 · English · हिंदी</small>
+        </div>
+        <p class="eyebrow">Calling from</p>
+        <div class="contacts" id="contacts" role="radiogroup" aria-label="Calling from"></div>
         <div class="seg" role="radiogroup" aria-label="Input mode">
           <button class="on" data-mode="voice" role="radio" aria-checked="true"><svg><use href="#i-mic"/></svg>Speak</button>
           <button data-mode="text" role="radio" aria-checked="false"><svg><use href="#i-keypad"/></svg>Type</button>
@@ -48,7 +53,7 @@
 
       <!-- during the call -->
       <div class="screen-live" id="live" hidden>
-        <p class="calling-to">AU Small Finance Bank</p>
+        <p class="calling-to">AU Bank customer care</p>
         <p class="timer" id="timer">00:00</p>
         <div class="orb" id="orb" data-state="idle" aria-hidden="true">
           <span class="ring r1"></span><span class="ring r2"></span>
@@ -56,91 +61,26 @@
         </div>
         <p class="state" id="callstate" aria-live="polite">Connecting…</p>
         <p class="expect" id="expect" aria-live="polite"></p>
+        <div class="captions" id="captions" aria-live="polite" aria-label="Live captions"></div>
         <div class="keypad-wrap" id="kpwrap">
           <div class="keydisplay"><input id="keys" type="text" inputmode="numeric" autocomplete="off" aria-label="Keypad digits" readonly placeholder="Keypad"><button id="sendkeys" class="iconbtn dark" aria-label="Send digits"><svg><use href="#i-send"/></svg></button></div>
           <div class="keypad" id="keypad"></div>
         </div>
+        <form class="typed in-phone" id="typedform" autocomplete="off" hidden>
+          <input id="typed" type="text" placeholder="Type your message…" aria-label="Type a message" disabled>
+          <button id="sendtyped" class="iconbtn" aria-label="Send message" disabled><svg><use href="#i-send"/></svg></button>
+        </form>
         <div class="call-tools">
           <button class="tool" id="mutebtn" aria-pressed="false"><svg><use href="#i-mic"/></svg><span>Mute</span></button>
           <button class="tool" id="kpbtn" aria-pressed="false"><svg><use href="#i-keypad"/></svg><span>Keypad</span></button>
+          <button class="tool" id="ccbtn" aria-pressed="false"><svg><use href="#i-cc"/></svg><span>Captions</span></button>
         </div>
       </div>
 
-      <button id="callbtn" class="callbtn" aria-label="Start call"><svg><use href="#i-phone"/></svg><span>Start call</span></button>
+      <button id="callbtn" class="callbtn" aria-label="Call AU Bank customer care"><svg><use href="#i-phone"/></svg><span>Call</span></button>
     </div>
-    <form class="typed" id="typedform" autocomplete="off">
-      <input id="typed" type="text" placeholder="Type what the caller says…" aria-label="Type a caller message" disabled>
-      <button id="sendtyped" class="iconbtn" aria-label="Send message" disabled><svg><use href="#i-send"/></svg></button>
-    </form>
+    <p class="stage-note">This is all a customer sees. To watch Vaani's reasoning, verification and audit trail while you talk, open the <a href="/monitor" target="vaani-ops">operations console</a> in another window.</p>
   </section>
-
-  <!-- ============ conversation ============ -->
-  <section class="card convo" aria-label="Conversation">
-    <div class="convo-head">
-      <div>
-        <h2>Conversation</h2>
-        <div class="legend"><span><i class="en"></i>English</span><span><i class="hi"></i>Hindi</span><span><i class="hinglish"></i>Hinglish</span></div>
-      </div>
-      <div class="ribbon" id="ribbon" aria-label="Language of each caller turn"></div>
-    </div>
-    <div class="msgs" id="msgs" aria-live="polite">
-      <div class="empty" id="empty">
-        <div class="empty-art"><svg><use href="#i-wave"/></svg></div>
-        <h3>Talk to Vaani like you'd talk to a bank agent</h3>
-        <p>Pick a caller, press <b>Start call</b>, then speak in English, Hindi or a mix. Vaani follows your language turn by turn.</p>
-        <ol class="howto">
-          <li><span><b>Ask anything</b> about rates, fees or products: no verification needed.</span></li>
-          <li><span><b>Ask about your money</b> and Vaani verifies you: your name, then the last 4 digits on the keypad.</span></li>
-          <li><span><b>Card actions</b> need a one-time password from the simulated SMS and a clear "yes".</span></li>
-        </ol>
-      </div>
-    </div>
-    <div class="suggest" id="suggest" hidden>
-      <span class="suggest-l">Try saying</span>
-      <div class="chips" id="chips"></div>
-    </div>
-  </section>
-
-  <!-- ============ control room ============ -->
-  <aside class="room" aria-label="Control room">
-    <section class="card">
-      <h2>Call</h2>
-      <dl class="facts">
-        <div><dt>Call ID</dt><dd id="callid">–</dd></div>
-        <div><dt>Reply language</dt><dd><span class="lang-chip" id="replylang">–</span></dd></div>
-        <div><dt>Models</dt><dd id="providers" class="small">–</dd></div>
-      </dl>
-    </section>
-
-    <section class="card">
-      <h2>Verification</h2>
-      <ol class="steps" id="steps">
-        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Anonymous</b><small>General questions only</small></li>
-        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Identified</b><small>Mobile number and name match</small></li>
-        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Verified</b><small>Last 4 digits: can share account details</small></li>
-        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Step-up OTP</b><small>Can block or change cards</small></li>
-      </ol>
-    </section>
-
-    <section class="card">
-      <h2>Response time <span class="hint">last turn</span></h2>
-      <div class="bars" id="bars"><p class="muted small">Appears after your first spoken turn.</p></div>
-    </section>
-
-    <section class="card">
-      <div class="card-head"><h2>Live decisions</h2><a id="auditlink" href="#" target="_blank" hidden>Open audit trail ↗</a></div>
-      <div class="feed" id="feed"><p class="muted small">Every decision, verification step and bank call appears here as it happens.</p></div>
-    </section>
-
-    <details class="card demo">
-      <summary><h2>Demo controls</h2></summary>
-      <div class="toggles">
-        <label class="switch"><input type="checkbox" id="f-down"><span></span>Bank systems unavailable</label>
-        <label class="switch"><input type="checkbox" id="f-slow"><span></span>Slow bank responses (2.5 s)</label>
-        <button class="btn-quiet" id="reset">Reset card blocks and settings</button>
-      </div>
-    </details>
-  </aside>
 </main>
 <script type="module" src="/static/app.js"></script>
 </body>

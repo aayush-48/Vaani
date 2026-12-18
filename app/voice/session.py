@@ -32,6 +32,7 @@ from app.core.dialogue import Conversation, Reply
 from app.core.templates import t
 from app.providers.stt import BaseSTT, looks_like_noise
 from app.providers.tts import BaseTTS, split_sentences
+from app.voice.monitor import HUB
 from app.voice.vad import Endpointer
 
 log = logging.getLogger("vaani.session")
@@ -40,6 +41,8 @@ ACK_MS = 700          # if the first clip of a reply isn't synthesised by then, 
 ACKS = {"en": ["Right.", "Okay.", "Got it."], "hi": ["जी।", "जी, ठीक है।"]}   # pre-synthesised at startup (app/main.py)
 NO_ACK_START = re.compile(r"^(sorry|i'm sorry|sure|thank|okay|right|got it|माफ़|माफ|जी|धन्यवाद|ठीक)", re.I)
 SESSIONS: dict[str, "CallSession"] = {}
+MONITOR_ONLY = {"event", "metrics"}     # internal detail: goes to the operations monitor, never to the caller's phone
+PHONE_ONLY = {"speak"}                  # browser-speech instructions: only the phone needs them
 
 
 class CallSession:
@@ -63,10 +66,28 @@ class CallSession:
         self._turn_filler = False
         self._ack_i = 0
         self._send_lock = asyncio.Lock()
+        self._state = ""
 
     # ------------------------------------------------------------------ io helpers
+    def _publish(self, obj: dict) -> None:
+        if self.conv:
+            HUB.publish(self.conv.call_id, obj)
+
+    def _activity(self, state: str) -> None:
+        """What is happening on the line right now (caller / thinking / speaking / listening / human)."""
+        if state != self._state:
+            self._state = state
+            self._publish({"type": "activity", "state": state})
+
     async def send(self, obj: dict) -> None:
-        if self.closed:
+        typ = obj.get("type")
+        if typ not in PHONE_ONLY:
+            self._publish(obj)
+        if typ == "speak" or typ == "agent_joined":
+            self._activity("human" if typ == "agent_joined" or self.human_mode else "speaking")
+        elif typ == "stop_audio":
+            self._activity("listening")
+        if self.closed or typ in MONITOR_ONLY:
             return
         async with self._send_lock:
             try:
@@ -75,6 +96,8 @@ class CallSession:
                 self.closed = True
 
     async def send_bytes(self, data: bytes) -> None:
+        if data[:1] == b"\x01":
+            self._activity("human" if self.human_mode and self.human_ws else "speaking")
         if self.closed:
             return
         async with self._send_lock:
@@ -92,10 +115,15 @@ class CallSession:
         audit.log(self.conv.call_id, "providers", {"stt": self.stt.name, "llm": self.llm.name if self.llm.available else "rules",
                                                     "tts": self.tts.name, "simulated_bank": True})
         await self.send({"type": "call", "call_id": self.conv.call_id, "providers": {"stt": self.stt.name, "tts": self.tts.name,
-                         "llm": self.llm.name if self.llm.available else "rules-only"}, "simulated_bank": True})
+                         "llm": self.llm.name if self.llm.available else "rules-only"}, "simulated_bank": True,
+                         "ani": f"{ani[:2]}xxxxxx{ani[-2:]}" if ani and len(ani) >= 4 else None, "mode": mode,
+                         "started_at": time.time()})
+        self._activity("listening")
         await self.speak(self.conv.greeting())
 
     async def close(self) -> None:
+        if self.conv and not self.closed:
+            self._publish({"type": "call_closed"})
         if self.conv and not self.conv.ended:
             self.conv.finalize()
         if self.conv:
@@ -130,6 +158,8 @@ class CallSession:
         for ev, pcm in self.vad.feed(data):
             if ev == "barge_in" and self.agent_speaking:
                 await self.barge_in()
+            elif ev == "speech_start" and not self.agent_speaking:
+                self._activity("caller")
             elif ev == "echo":
                 log.debug("dropped segment heard during agent playback (echo)")
             elif ev == "utterance":
@@ -150,8 +180,12 @@ class CallSession:
         elif typ == "clip_done":
             if self.unplayed:
                 self.unplayed.popleft()
+            if not self.unplayed and not self.unsent:
+                self._activity("human" if self.human_mode and self.human_ws else "listening")
         elif typ == "playback_done":   # client audio queue drained
             self.unplayed.clear()
+            if not self.unsent:
+                self._activity("human" if self.human_mode and self.human_ws else "listening")
         elif typ == "barge_in":   # client-side VAD (used in browser-speech mode)
             if self.agent_speaking:
                 await self.barge_in()
@@ -184,6 +218,8 @@ class CallSession:
             audit.log(self.conv.call_id, "stt_discarded", {"reason": reason, "confidence": res.confidence,
                                                            "avg_logprob": res.avg_logprob, "audio_s": round(len(pcm) / 32000, 2)})
             await self.resume_interrupted()
+            if not self.agent_speaking:
+                self._activity("listening")
             return
         shown = "[sensitive input redacted]" if self.conv.stage in ("auth_otp",) and any(c.isdigit() for c in text) else text
         await self.send({"type": "transcript", "role": "caller", "text": shown, "lang": res.language, "stt_ms": res.latency_ms})
@@ -211,6 +247,7 @@ class CallSession:
         async with self.turn_lock:
             t_end = t_end or time.perf_counter()
             self.interrupted = None
+            self._activity("thinking")
             if self.speak_task and not self.speak_task.done() or self.unplayed:
                 if self.speak_task:
                     self.speak_task.cancel()
@@ -223,6 +260,8 @@ class CallSession:
                 filler_sent = self._turn_filler = True
                 await self.play_filler(self.conv.lang.reply_lang)
             reply = await brain
+            if self.tts.name == "none":
+                self._activity("listening")
             brain_ms = reply.meta.get("processing_ms", 0)
             first_audio_ms = await self.speak(reply, t_end=t_end)
             metrics = {"stt_ms": stt_ms, "brain_ms": brain_ms, "tts_first_ms": first_audio_ms.get("tts_ms"),

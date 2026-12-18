@@ -1,6 +1,6 @@
 # Live demo script (about 6 minutes)
 
-Setup: two browser windows side by side. Left: `/` (caller phone + control room). Right: `/agent`.
+Setup: two browser windows side by side. Left: `/` (the caller's phone). Right: `/monitor` (operations console, watches the call live). Keep `/agent` in a tab for transfers.
 Press **Reset card blocks and settings** before you start. Speak naturally; the scripts below are guides.
 
 ## 1. Informational request, English (30 s)

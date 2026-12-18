@@ -1,0 +1,22 @@
+.gcloudignore
+.dockerignore
+# keep the image small and free of secrets
+venv/
+.venv/
+.env
+.env.*
+!.env.example
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+data/ops.sqlite
+data/bank.sqlite
+*.sqlite-journal
+/*.wav
+/*.mp3
+/*.m4a
+*.log
+.git/
+.vscode/
+.idea/
+data/tts_cache.pkl

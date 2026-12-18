@@ -63,3 +63,6 @@ logs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# TTS clips generated at image build (scripts/warm_kokoro.py)
+data/tts_cache.pkl

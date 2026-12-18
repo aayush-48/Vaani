@@ -1,7 +1,8 @@
 """Vaani - multilingual inbound voice agent (AUreka UC3). FastAPI application.
 
 Run:  uvicorn app.main:app --host 0.0.0.0 --port 8000
-Pages: /            caller softphone + live control room
+Pages: /            caller's phone (what a customer sees: nothing but the call)
+       /monitor     Vaani operations console: every live call, transcript, decisions, latency
        /agent       human-agent desk (warm transfers with context)
        /dashboard   reporting & analytics
        /audit/<id>  audit trail viewer for one call
@@ -9,6 +10,8 @@ Pages: /            caller softphone + live control room
 from __future__ import annotations
 
 import asyncio
+import base64
+import hmac
 import json
 import logging
 import os
@@ -16,7 +19,7 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.config import ROOT, settings
@@ -25,6 +28,7 @@ from app.mockbank import bank
 from app.providers.llm import make_llm
 from app.providers.stt import make_stt
 from app.providers.tts import make_tts
+from app.voice.monitor import HUB
 from app.voice.session import SESSIONS, CallSession
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -34,32 +38,49 @@ app = FastAPI(title="Vaani - AU Bank multilingual inbound voice agent (prototype
 STATIC = ROOT / "static"
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
+
+@app.middleware("http")
+async def _no_stale_ui(request, call_next):  # noqa: ANN001
+    """Pages and their scripts change together: make the browser revalidate them so an old cached
+    app.js never runs against a new page (cheap: unchanged files still answer 304)."""
+    if request.url.path.startswith(STAFF_PREFIXES) and not _staff_ok(request.headers.get("authorization")):
+        return Response("Staff login required", status_code=401, headers={"WWW-Authenticate": 'Basic realm="Vaani staff"'})
+    resp = await call_next(request)
+    if request.url.path.startswith("/static/") or not request.url.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
 LLM = make_llm()
 STT = make_stt()
 TTS = make_tts()
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
+# Staff pages (console, agent desk, reports, audit) and their APIs ask for a login when CONSOLE_PASSWORD is
+# set, e.g. on a public deployment. The caller's phone (/, /ws/call) stays open.
+CONSOLE_USER = os.environ.get("CONSOLE_USER", "staff")
+CONSOLE_PASSWORD = os.environ.get("CONSOLE_PASSWORD", "")
+STAFF_PREFIXES = ("/monitor", "/agent", "/dashboard", "/audit", "/api/calls", "/api/analytics", "/api/handoffs",
+                  "/api/admin", "/ws/monitor", "/ws/agent")
 
 
-PREWARM_KEYS = ["greeting", "disclosure", "auth_needed", "auth_ask_name", "auth_name_again", "auth_ask_last4", "auth_ask_mobile",
-                "otp_sent", "otp_ok", "anything_else", "how_help", "not_understood", "not_understood_offer_transfer", "filler_check",
-                "csat_ask", "csat_thanks", "savings_offer_higher", "savings_offer_other", "rates_as_of", "profile_dependent",
-                "auth_name_retry", "welcome_back", "goodbye"]
+def _staff_ok(authorization: str | None) -> bool:
+    if not CONSOLE_PASSWORD:
+        return True
+    if not authorization or not authorization.lower().startswith("basic "):
+        return False
+    try:
+        user, _, pw = base64.b64decode(authorization[6:]).decode().partition(":")
+    except Exception:  # noqa: BLE001
+        return False
+    return hmac.compare_digest(user, CONSOLE_USER) & hmac.compare_digest(pw, CONSOLE_PASSWORD)
 
 
 async def _prewarm_tts() -> None:
-    """Synthesise the fixed phrases once at startup so they play instantly in calls."""
-    from app.core.templates import t
-    from app.voice.session import ACKS
-    items: list[tuple[str, str]] = [(a, lang) for lang, acks in ACKS.items() for a in acks]
-    for key in PREWARM_KEYS:
-        for lang in ("en", "hi"):
-            try:
-                items.append((t(key, lang, bank=settings.bank_name, agent=settings.agent_name), lang))
-            except (KeyError, IndexError):
-                pass     # templates with placeholders can't be prepared in advance
+    """Load the clips baked into the image, then synthesise any fixed phrase still missing."""
+    from app.voice.prewarm import CACHE_FILE, cache_tag, prewarm_items
+    loaded = TTS.load_cache(CACHE_FILE, cache_tag(TTS.name)) if not TTS.client_side else 0
     t0 = time.perf_counter()
-    n = await TTS.prewarm(items)
-    log.info("TTS cache warmed: %d clips in %.1f s", n, time.perf_counter() - t0)
+    n = await TTS.prewarm(prewarm_items())
+    log.info("TTS cache warmed: %d clips loaded from the image, %d synthesised in %.1f s", loaded, n, time.perf_counter() - t0)
 
 
 @app.on_event("startup")
@@ -79,6 +100,11 @@ def _page(name: str) -> FileResponse:
 @app.get("/")
 def index():
     return _page("index.html")
+
+
+@app.get("/monitor")
+def monitor_page():
+    return _page("monitor.html")
 
 
 @app.get("/agent")
@@ -198,8 +224,21 @@ async def ws_call(ws: WebSocket):
         await session.close()
 
 
+@app.websocket("/ws/monitor")
+async def ws_monitor(ws: WebSocket):
+    """Read-only feed of every call for the operations console."""
+    if not _staff_ok(ws.headers.get("authorization")):
+        await ws.close(code=4401)
+        return
+    await ws.accept()
+    await HUB.serve(ws)
+
+
 @app.websocket("/ws/agent/{call_id}")
 async def ws_agent(ws: WebSocket, call_id: str):
+    if not _staff_ok(ws.headers.get("authorization")):
+        await ws.close(code=4401)
+        return
     await ws.accept()
     session = SESSIONS.get(call_id)
     if not session:
