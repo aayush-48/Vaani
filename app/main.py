@@ -8,9 +8,11 @@ Pages: /            caller softphone + live control room
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
@@ -38,13 +40,36 @@ TTS = make_tts()
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
 
 
+PREWARM_KEYS = ["greeting", "disclosure", "auth_needed", "auth_ask_name", "auth_name_again", "auth_ask_last4", "auth_ask_mobile",
+                "otp_sent", "otp_ok", "anything_else", "how_help", "not_understood", "not_understood_offer_transfer", "filler_check",
+                "csat_ask", "csat_thanks", "savings_offer_higher", "savings_offer_other", "rates_as_of", "profile_dependent",
+                "auth_name_retry", "welcome_back", "goodbye"]
+
+
+async def _prewarm_tts() -> None:
+    """Synthesise the fixed phrases once at startup so they play instantly in calls."""
+    from app.core.templates import t
+    from app.voice.session import ACKS
+    items: list[tuple[str, str]] = [(a, lang) for lang, acks in ACKS.items() for a in acks]
+    for key in PREWARM_KEYS:
+        for lang in ("en", "hi"):
+            try:
+                items.append((t(key, lang, bank=settings.bank_name, agent=settings.agent_name), lang))
+            except (KeyError, IndexError):
+                pass     # templates with placeholders can't be prepared in advance
+    t0 = time.perf_counter()
+    n = await TTS.prewarm(items)
+    log.info("TTS cache warmed: %d clips in %.1f s", n, time.perf_counter() - t0)
+
+
 @app.on_event("startup")
-def _startup() -> None:
+async def _startup() -> None:
     if not settings.bank_db.exists():
         raise RuntimeError("Simulated bank DB missing: run `python -m scripts.load_bank` first.")
     audit.init()
     log.info("providers: LLM=%s (%s) STT=%s (%s) TTS=%s", LLM.name, "on" if LLM.available else "off -> rules",
              STT.name, "on" if STT.available else "off -> typed input", TTS.name)
+    asyncio.get_running_loop().create_task(_prewarm_tts())   # acks first, so they're ready within seconds
 
 
 def _page(name: str) -> FileResponse:

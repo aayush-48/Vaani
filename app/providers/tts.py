@@ -13,8 +13,10 @@ import asyncio
 import io
 import logging
 import re
+import threading
 import time
 import wave
+from collections import OrderedDict
 from dataclasses import dataclass
 
 from app.config import settings
@@ -38,9 +40,37 @@ class TTSAudio:
     latency_ms: int
 
 
-def split_sentences(text: str) -> list[str]:
-    parts = re.split(r"(?<=[.?!।])\s+", text.strip())
-    return [p for p in parts if p.strip()]
+def split_sentences(text: str, long_chars: int = 70, first_chars: int = 45) -> list[str]:
+    """Split a reply into speech clips. CPU TTS time grows with clip length, so long sentences are
+    split at ';' and then at ', ', and the first clip is kept especially short: the caller hears
+    the start of the answer sooner, and the rest is synthesised while it plays."""
+    out: list[str] = []
+    for p in re.split(r"(?<=[.?!।])\s+", text.strip()):
+        if p.strip():
+            out += _split_long(p, first_chars if not out else long_chars)
+    return out
+
+
+def _split_long(p: str, limit: int, min_piece: int = 20) -> list[str]:
+    if len(p) <= limit:
+        return [p]
+    res: list[str] = []
+    for q in (x for x in re.split(r"(?<=;)\s+", p) if x.strip()):
+        if len(q) <= limit:
+            res.append(q)
+            continue
+        buf = ""
+        for c in re.split(r"(?<=,)\s+", q):     # ", " only: "₹1,24,987" has no space and stays whole
+            buf = f"{buf} {c}".strip() if buf else c
+            if len(buf) >= min_piece:
+                res.append(buf)
+                buf = ""
+        if buf:
+            if res:
+                res[-1] += " " + buf
+            else:
+                res.append(buf)
+    return res
 
 
 def to_speech_text(display: str, lang: str, provider: str) -> str:
@@ -65,9 +95,58 @@ def _wav(samples_int16: bytes, sr: int) -> bytes:
 class BaseTTS:
     name = "none"
     client_side = False
+    CACHE_MAX = 400
 
     async def synth(self, text: str, lang: str, rate: float = 1.0) -> TTSAudio:
         return TTSAudio(None, to_speech_text(text, lang, self.name), lang, 0)
+
+    def cached(self, text: str, lang: str, rate: float = 1.0) -> TTSAudio | None:
+        """The cached clip for this text, or None (never synthesises)."""
+        hit = self.__dict__.get("_cache", {}).get((text, lang, round(rate, 2)))
+        return TTSAudio(hit.wav, hit.text, hit.lang, 0) if hit is not None else None
+
+    async def speak(self, text: str, lang: str, rate: float = 1.0, background: bool = False) -> TTSAudio:
+        """synth() with an in-memory cache: fixed phrases (prompts, acknowledgements, greeting) are
+        synthesised once and then play instantly. Live (non-background) requests pause the prewarm."""
+        cache: OrderedDict = self.__dict__.setdefault("_cache", OrderedDict())
+        key = (text, lang, round(rate, 2))
+        hit = cache.get(key)
+        if hit is not None:
+            cache.move_to_end(key)
+            return TTSAudio(hit.wav, hit.text, hit.lang, 0)
+        if not background:
+            self._live = self.__dict__.get("_live", 0) + 1
+            self._last_live = time.perf_counter()
+        try:
+            audio = await self.synth(text, lang, rate)
+        finally:
+            if not background:
+                self._live -= 1
+        if audio.wav:
+            cache[key] = audio
+            while len(cache) > self.CACHE_MAX:
+                cache.popitem(last=False)
+        return audio
+
+    async def prewarm(self, texts: list[tuple[str, str]]) -> int:
+        """Synthesise (text, lang) pairs into the cache in the background; returns how many."""
+        if self.client_side or self.name == "none":
+            return 0
+        n = 0
+        for text, lang in texts:
+            # the first clip of a reply is split shorter, so prepare both splits of each sentence
+            pieces = list(dict.fromkeys(split_sentences(text) + [p for sent in re.split(r"(?<=[.?!।])\s+", text.strip())
+                                                                  if sent.strip() for p in _split_long(sent, 70)]))
+            for piece in pieces:
+                # give way to calls: wait while a live synthesis runs or happened in the last 3 s
+                while self.__dict__.get("_live", 0) or time.perf_counter() - self.__dict__.get("_last_live", 0) < 3:
+                    await asyncio.sleep(0.25)
+                try:
+                    await self.speak(piece, lang, background=True)
+                    n += 1
+                except Exception as e:  # noqa: BLE001
+                    log.debug("prewarm failed for %r: %s", piece, e)
+        return n
 
 
 class BrowserTTS(BaseTTS):
@@ -81,6 +160,7 @@ class KokoroTTS(BaseTTS):
     def __init__(self) -> None:
         from kokoro import KPipeline  # optional dependency
         self._pipes = {"hi": KPipeline(lang_code="h"), "en": KPipeline(lang_code="b")}
+        self._lock = threading.Lock()   # one synthesis at a time (live turns and background prewarm share the model)
 
     async def synth(self, text: str, lang: str, rate: float = 1.0) -> TTSAudio:
         import numpy as np
@@ -90,7 +170,8 @@ class KokoroTTS(BaseTTS):
         pipe = self._pipes["hi" if lang == "hi" else "en"]
 
         def run():
-            chunks = [audio for _, _, audio in pipe(spoken, voice=voice, speed=rate)]
+            with self._lock:
+                chunks = [audio for _, _, audio in pipe(spoken, voice=voice, speed=rate)]
             a = np.concatenate([np.asarray(c, dtype="float32") for c in chunks]) if chunks else np.zeros(1, dtype="float32")
             return (np.clip(a, -1, 1) * 32767).astype("<i2").tobytes()
         pcm = await asyncio.to_thread(run)

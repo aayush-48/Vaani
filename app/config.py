@@ -73,7 +73,9 @@ class Settings:
     # ---- voice loop -------------------------------------------------------------
     vad_aggressiveness: int = int(_env("VAD_AGGRESSIVENESS", "2"))
     end_silence_ms: int = int(_env("END_SILENCE_MS", "700"))
-    barge_in_ms: int = int(_env("BARGE_IN_MS", "300"))
+    # caller must talk over the agent for this long, above this loudness (PCM16 RMS), to interrupt it
+    barge_in_ms: int = int(_env("BARGE_IN_MS", "400"))
+    barge_in_rms: float = float(_env("BARGE_IN_RMS", "1000"))
 
     # ---- storage ------------------------------------------------------------------
     bank_db: Path = DATA / "bank.sqlite"

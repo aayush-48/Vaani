@@ -3,9 +3,10 @@
 // Uses one AudioContext at 16 kHz (best supported in Chrome / Edge).
 
 export class AudioIO {
-  constructor({ onFrame, onPlaybackDone }) {
+  constructor({ onFrame, onPlaybackDone, onClipDone }) {
     this.onFrame = onFrame;
     this.onPlaybackDone = onPlaybackDone || (() => {});
+    this.onClipDone = onClipDone || (() => {});
     this.ctx = null;
     this.sources = new Set();
     this.nextTime = 0;
@@ -43,7 +44,9 @@ export class AudioIO {
     this.nextTime = at + buf.duration;
     this.sources.add(s);
     s.onended = () => {
+      if (s._stopped) return;          // cut off by barge-in: not heard, not "done"
       this.sources.delete(s);
+      this.onClipDone();
       if (this.sources.size === 0) this.onPlaybackDone();
     };
   }
@@ -65,10 +68,10 @@ export class AudioIO {
   }
 
   stopAll() {
-    for (const s of this.sources) { try { s.stop(); } catch (_) {} }
+    for (const s of this.sources) { s._stopped = true; try { s.stop(); } catch (_) {} }
     this.sources.clear();
     this.nextTime = 0;
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (window.speechSynthesis) { browserSpeechGen++; window.speechSynthesis.cancel(); }
   }
 
   get playing() { return this.sources.size > 0 || (window.speechSynthesis && window.speechSynthesis.speaking); }
@@ -81,15 +84,21 @@ export class AudioIO {
   }
 }
 
-// Browser speech (TTS_PROVIDER=browser): queue utterances, report when done.
-export function speakBrowser(text, lang, rate, done) {
-  if (!window.speechSynthesis) { done(); return; }
+// Browser speech (TTS_PROVIDER=browser): queue utterances, report each one and the end of the queue.
+let browserSpeechGen = 0;   // bumped on cancel so cancelled utterances are not reported as heard
+export function speakBrowser(text, lang, rate, done, clipDone = () => {}) {
+  if (!window.speechSynthesis) { clipDone(); done(); return; }
+  const gen = browserSpeechGen;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === "hi" ? "hi-IN" : "en-IN";
   u.rate = rate || 1;
   const voices = speechSynthesis.getVoices();
   const v = voices.find((x) => x.lang === u.lang) || voices.find((x) => x.lang.startsWith(lang === "hi" ? "hi" : "en"));
   if (v) u.voice = v;
-  u.onend = () => { if (!speechSynthesis.pending && !speechSynthesis.speaking) done(); };
+  u.onend = () => {
+    if (gen !== browserSpeechGen) return;
+    clipDone();
+    if (!speechSynthesis.pending && !speechSynthesis.speaking) done();
+  };
   speechSynthesis.speak(u);
 }

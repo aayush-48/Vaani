@@ -69,11 +69,18 @@ function pills(id, arr) {
 
 function line(who, text) {
   const d = document.createElement("div");
-  d.className = "msg " + (who === "Caller" ? "caller" : "human");
-  d.innerHTML = '<div class="who"></div><div class="tx"></div>';
-  d.querySelector(".who").textContent = who;
-  d.querySelector(".tx").textContent = text;
+  if (who === "System") {
+    d.className = "msg system";
+    d.textContent = text;
+  } else {
+    d.className = "msg " + (who === "Caller" ? "caller" : "human");
+    d.innerHTML = '<span class="m-avatar" aria-hidden="true"></span><div class="bubble"><div class="who"><b></b></div><div class="tx"></div></div>';
+    d.querySelector(".m-avatar").textContent = who === "Caller" ? "C" : "You";
+    d.querySelector(".who b").textContent = who;
+    d.querySelector(".tx").textContent = text;
+  }
   $("talk").appendChild(d);
+  d.scrollIntoView({ block: "end", behavior: "smooth" });
 }
 
 async function accept() {
@@ -108,6 +115,6 @@ function hang() {
 $("accept").onclick = accept;
 $("endcall").onclick = hang;
 $("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "Unmute microphone" : "Mute microphone"; };
-$("saybtn").onclick = () => { const t = $("say").value.trim(); if (t && ws) { ws.send(JSON.stringify({ type: "text", text: t })); line("You", t); $("say").value = ""; } };
+$("sayform").onsubmit = (e) => { e.preventDefault(); const t = $("say").value.trim(); if (t && ws) { ws.send(JSON.stringify({ type: "text", text: t })); line("You", t); $("say").value = ""; } };
 setInterval(poll, 2000);
 poll();

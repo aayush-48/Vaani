@@ -56,8 +56,9 @@ SCHEMA_HINT = {
         "block_mode": "temporary|permanent", "reason": "lost|stolen|retained|fraud",
         "changes": {"ecom": "true/false", "pos": "true/false", "atm": "true/false"},
         "unsupported": ["international", "contactless"],
-        "aspect": "sub-topic: fd(status|value|maturity|rate|payout|renewal|premature|summary) loan(outstanding|emi|counts|status|charges|foreclosure|increase|multiple) "
-                  "cc(outstanding|due|limit|statement|full_due|fee|lounge|international|payment_posting|pay_this_month|variant) "
+        "aspect": "sub-topic: fd(status|value|maturity|rate|payout|renewal|premature|summary) loan(outstanding|emi|counts|status|charges|foreclosure|increase|multiple|details) "
+                  "cc(outstanding|due|limit|statement|full_due|fee|lounge|international|payment_posting|pay_this_month|variant|details) "
+                  "(details = 'other/more details' about the same product) "
                   "debit(controls|declined|international|variant) summary(products|totals|highest|upcoming|inactive) "
                   "account_info(salary_account|benefits|min_balance|charge|available_vs_ledger|unused|debit_card)",
         "txn_type": "Debit|Credit", "keyword": "Salary|Refund|UPI|ATM|POS|EMI|NEFT|IMPS|Bill|Recharge|Interest",
@@ -128,12 +129,40 @@ async def understand(llm: BaseLLM, text: str, ctx: dict[str, Any]) -> tuple[NLUR
     if intent in ("card_block", "card_unblock", "card_controls") and rules.intent not in ("card_block", "card_unblock", "card_controls", "which_card_query", "cancel"):
         if rules.intent not in ("unknown",):
             meta["action_disagreement"] = {"llm": intent, "rules": rules.intent}
+    _fix_aspect(intent, ent, rules)
     res = NLUResult(intent=intent, confidence=float(data.get("confidence") or 0.7), entities=ent,
                     deferred_intent=data.get("deferred_intent") if data.get("deferred_intent") in INTENTS else None,
                     source="llm", kb_query=data.get("kb_query") or (text if intent == "kb_question" else None))
     if intent in ("yes", "no"):
         res.entities["answer"] = intent
     return res, meta
+
+
+ASPECTS = {
+    "fd_info": {"status", "value", "maturity", "rate", "payout", "renewal", "premature", "summary"},
+    "loan_info": {"outstanding", "emi", "counts", "status", "charges", "foreclosure", "increase", "multiple", "details"},
+    "cc_info": {"outstanding", "due", "limit", "statement", "full_due", "fee", "lounge", "international", "payment_posting",
+                "pay_this_month", "variant", "details"},
+    "debit_card_info": {"controls", "declined", "international", "variant"},
+    "relationship_summary": {"products", "totals", "highest", "upcoming", "inactive"},
+    "account_info": {"salary_account", "benefits", "min_balance", "charge", "available_vs_ledger", "unused", "debit_card"},
+}
+RULE_ASPECT_WINS = {"details", "fee"}   # phrases the rule parser recognises reliably
+
+
+def _fix_aspect(intent: str, ent: dict[str, Any], rules: NLUResult) -> None:
+    """The LLM sometimes invents aspect names ('annual_fee'): keep only known ones, else use the rule parser's."""
+    allowed = ASPECTS.get(intent)
+    if not allowed:
+        return
+    rule_aspect = rules.entities.get("aspect") if rules.intent == intent else None
+    if rule_aspect in RULE_ASPECT_WINS:
+        ent["aspect"] = rule_aspect
+    elif ent.get("aspect") not in allowed:
+        if rule_aspect in allowed:
+            ent["aspect"] = rule_aspect
+        else:
+            ent.pop("aspect", None)
 
 
 def _dates_from_label(label: str) -> dict[str, Any]:

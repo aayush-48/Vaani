@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-18 01:53",
+  "generated": "2026-12-18 14:31",
   "llm": "none (rules only)",
   "model": "-"
  },
@@ -24,7 +24,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "You have 2 savings accounts: Vikaas ending 0091 and Royale ending 0092. Which one would you like, or shall I tell you all of them?",
-   "ms": 6,
+   "ms": 65,
    "nlu_source": "rules"
   },
   {
@@ -46,7 +46,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके 2 सेविंग्स अकाउंट हैं: विकास एंडिंग 0091 और रॉयल एंडिंग 0092। आप किसकी जानकारी चाहते हैं, या सबकी बता दूँ?",
-   "ms": 30,
+   "ms": 70,
    "nlu_source": "rules"
   },
   {
@@ -67,7 +67,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Here are your balances. Vikaas account ending 0091: ₹15,14,387. Royale account ending 0092: ₹16,79,918. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 49,
    "nlu_source": "rules"
   },
   {
@@ -88,7 +88,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके बैलेंस ये हैं। विकास अकाउंट एंडिंग 0091: ₹15,14,387। रॉयल अकाउंट एंडिंग 0092: ₹16,79,918। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 166,
    "nlu_source": "rules"
   },
   {
@@ -110,7 +110,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your salary credits come into your Vikaas account ending 0091. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 160,
    "nlu_source": "rules"
   },
   {
@@ -132,7 +132,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी सैलरी आपके विकास अकाउंट, एंडिंग 0091, में आती है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 33,
+   "ms": 63,
    "nlu_source": "rules"
   },
   {
@@ -153,7 +153,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "My records show only the available balance, not holds or uncleared amounts. A difference usually comes from a hold, a pending cheque or a lien. Shall I connect you to the accounts team to check the exact reason?",
-   "ms": 4,
+   "ms": 58,
    "nlu_source": "rules"
   },
   {
@@ -174,7 +174,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "मेरे रिकॉर्ड में सिर्फ़ उपलब्ध बैलेंस है, होल्ड या अनक्लियर्ड अमाउंट नहीं। ऐसा अक्सर होल्ड, पेंडिंग चेक या लियन की वजह से होता है। क्या मैं सही वजह के लिए आपको अकाउंट्स टीम से जोड़ दूँ?",
-   "ms": 5,
+   "ms": 60,
    "nlu_source": "rules"
   },
   {
@@ -197,7 +197,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your Vikaas (0091) account needs ₹1,000 AMB. Your Royale (0092) account needs ₹1,00,000 AMB. These rates are effective from 23 April 2026. Is there anything else I can help you with?",
-   "ms": 20,
+   "ms": 77,
    "nlu_source": "rules"
   },
   {
@@ -220,7 +220,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके विकास (0091) अकाउंट में ₹1,000 AMB रखना होता है। आपके रॉयल (0092) अकाउंट में ₹1,00,000 AMB रखना होता है। ये रेट 23 अप्रैल 2026 से लागू हैं। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 6,
+   "ms": 66,
    "nlu_source": "rules"
   },
   {
@@ -241,7 +241,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I can see your current balance, but not your average monthly balance or charges applied, so I can't confirm whether a charge applies. Your current balance is ₹15,14,387 (0091). Shall I connect you to the accounts team?",
-   "ms": 5,
+   "ms": 52,
    "nlu_source": "rules"
   },
   {
@@ -262,7 +262,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "मैं आपका मौजूदा बैलेंस देख सकती हूँ, पर एवरेज मंथली बैलेंस या लगे हुए चार्ज नहीं, इसलिए मैं पक्का नहीं बता सकती कि चार्ज लगेगा या नहीं। आपका मौजूदा बैलेंस ₹15,14,387 (0091) है। क्या मैं आपको अकाउंट्स टीम से जोड़ दूँ?",
-   "ms": 5,
+   "ms": 65,
    "nlu_source": "rules"
   },
   {
@@ -287,7 +287,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I can see your current balance, but not your average monthly balance or charges applied, so I can't confirm whether a charge applies. Your current balance is ₹15,14,387 (0091). Shall I connect you to the accounts team?",
-   "ms": 4,
+   "ms": 51,
    "nlu_source": "rules"
   },
   {
@@ -312,7 +312,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "मैं आपका मौजूदा बैलेंस देख सकती हूँ, पर एवरेज मंथली बैलेंस या लगे हुए चार्ज नहीं, इसलिए मैं पक्का नहीं बता सकती कि चार्ज लगेगा या नहीं। आपका मौजूदा बैलेंस ₹15,14,387 (0091) है। क्या मैं आपको अकाउंट्स टीम से जोड़ दूँ?",
-   "ms": 4,
+   "ms": 67,
    "nlu_source": "rules"
   },
   {
@@ -333,7 +333,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "You have a Vikaas savings account. Earn up to 6.75% p.a. on savings balances; Monthly interest payouts; Up to 5 free ATM withdrawals across AU Bank and other bank ATMs. Is there anything else I can help you with?",
-   "ms": 7,
+   "ms": 63,
    "nlu_source": "rules"
   },
   {
@@ -354,7 +354,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपका विकास सेविंग्स अकाउंट है। मुख्य फ़ायदे (अंग्रेज़ी में): Earn up to 6.75% p.a. on savings balances; Monthly interest payouts; Up to 5 free ATM withdrawals across AU Bank and other bank ATMs. क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 75,
    "nlu_source": "rules"
   },
   {
@@ -376,7 +376,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your Vikaas account comes with the RuPay Classic. The debit card on your profile ends in 5464. Is there anything else I can help you with?",
-   "ms": 6,
+   "ms": 182,
    "nlu_source": "rules"
   },
   {
@@ -398,7 +398,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके विकास अकाउंट के साथ RuPay Classic मिलता है। आपकी प्रोफ़ाइल पर डेबिट कार्ड एंडिंग 5464 है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 6,
+   "ms": 144,
    "nlu_source": "rules"
   },
   {
@@ -421,7 +421,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I can see your current balance, but not your average monthly balance or charges applied, so I can't confirm whether a charge applies. Your current balance is ₹16,79,918. Shall I connect you to the accounts team?",
-   "ms": 4,
+   "ms": 69,
    "nlu_source": "rules"
   },
   {
@@ -444,7 +444,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके रॉयल सेविंग्स अकाउंट, एंडिंग 0092, में उपलब्ध बैलेंस ₹16,79,918 है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 72,
    "nlu_source": "rules"
   },
   {
@@ -465,7 +465,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Yes, your FD is active. Your fixed deposit of ₹5,62,374 earns 7.83% per annum and matures on 20 July 2028. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 53,
    "nlu_source": "rules"
   },
   {
@@ -486,7 +486,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "जी, आपकी FD एक्टिव है। आपकी ₹5,62,374 की FD पर 7.83% सालाना ब्याज मिल रहा है, और इसकी मैच्योरिटी 20 जुलाई 2028 को होगी। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 4,
+   "ms": 61,
    "nlu_source": "rules"
   },
   {
@@ -507,7 +507,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your fixed deposit of ₹5,62,374 earns 7.83% per annum and matures on 20 July 2028. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 52,
    "nlu_source": "rules"
   },
   {
@@ -528,7 +528,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी ₹5,62,374 की FD पर 7.83% सालाना ब्याज मिल रहा है, और इसकी मैच्योरिटी 20 जुलाई 2028 को होगी। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 6,
+   "ms": 59,
    "nlu_source": "rules"
   },
   {
@@ -549,7 +549,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your fixed deposit of ₹5,62,374 earns 7.83% per annum and matures on 20 July 2028. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 48,
    "nlu_source": "rules"
   },
   {
@@ -570,7 +570,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी ₹5,62,374 की FD पर 7.83% सालाना ब्याज मिल रहा है, और इसकी मैच्योरिटी 20 जुलाई 2028 को होगी। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 7,
+   "ms": 63,
    "nlu_source": "rules"
   },
   {
@@ -591,7 +591,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "The exact maturity payout depends on the deposit's tenure and interest payout type, which I don't have. The deposit value on record is ₹5,62,374 at 7.83%. I can connect you to the deposits team for the exact figure. Shall I?",
-   "ms": 5,
+   "ms": 53,
    "nlu_source": "rules"
   },
   {
@@ -612,7 +612,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "मैच्योरिटी पर कितने पैसे मिलेंगे, यह FD की अवधि और ब्याज के पेआउट टाइप पर निर्भर करता है, जो मेरे पास नहीं है। रिकॉर्ड में FD वैल्यू ₹5,62,374, 7.83% पर है। सही अमाउंट के लिए क्या मैं आपको डिपॉज़िट्स टीम से जोड़ दूँ?",
-   "ms": 6,
+   "ms": 66,
    "nlu_source": "rules"
   },
   {
@@ -633,7 +633,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I can see one fixed deposit on your profile. My records don't carry FD numbers. Your fixed deposit of ₹5,62,374 earns 7.83% per annum and matures on 20 July 2028. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 54,
    "nlu_source": "rules"
   },
   {
@@ -654,7 +654,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी प्रोफ़ाइल पर एक FD दिख रही है। मेरे रिकॉर्ड में FD नंबर नहीं होते। आपकी ₹5,62,374 की FD पर 7.83% सालाना ब्याज मिल रहा है, और इसकी मैच्योरिटी 20 जुलाई 2028 को होगी। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 65,
    "nlu_source": "rules"
   },
   {
@@ -675,7 +675,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't have the renewal instruction for your FD in my records. The deposits team can confirm it. Shall I connect you?",
-   "ms": 5,
+   "ms": 126,
    "nlu_source": "rules"
   },
   {
@@ -696,7 +696,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी FD के रिन्यूअल इंस्ट्रक्शन मेरे रिकॉर्ड में नहीं हैं। डिपॉज़िट्स टीम यह कन्फ़र्म कर सकती है। क्या मैं आपको कनेक्ट कर दूँ?",
-   "ms": 5,
+   "ms": 150,
    "nlu_source": "rules"
   },
   {
@@ -717,7 +717,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I won't break the FD. The premature-closure penalty isn't in the information I have, so I can't give a figure. The deposits team can tell you the exact amount. Shall I connect you?",
-   "ms": 4,
+   "ms": 57,
    "nlu_source": "rules"
   },
   {
@@ -738,7 +738,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "मैं FD बंद नहीं करूँगी। प्रीमैच्योर क्लोज़र पेनल्टी की जानकारी मेरे पास नहीं है, इसलिए मैं अमाउंट नहीं बता सकती। डिपॉज़िट्स टीम सही अमाउंट बता सकती है। क्या मैं आपको कनेक्ट कर दूँ?",
-   "ms": 5,
+   "ms": 76,
    "nlu_source": "rules"
   },
   {
@@ -759,7 +759,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "For 1 year, the FD rate is 6.85% per annum for senior citizens. If you can go slightly longer, 12 months 1 day to 15 months earns 7.6%. These rates are effective from 23 April 2026.",
-   "ms": 8,
+   "ms": 68,
    "nlu_source": "rules"
   },
   {
@@ -780,7 +780,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "1 साल की FD पर ब्याज दर 6.85% सालाना है (सीनियर सिटीज़न के लिए)। अगर आप थोड़ी लंबी अवधि ले सकें, तो 12 months 1 day to 15 months पर 7.6% मिलता है। ये रेट 23 अप्रैल 2026 से लागू हैं।",
-   "ms": 6,
+   "ms": 72,
    "nlu_source": "rules"
   },
   {
@@ -801,7 +801,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "For 3 years, the FD rate is 7.25% per annum for regular customers. These rates are effective from 23 April 2026.",
-   "ms": 5,
+   "ms": 62,
    "nlu_source": "rules"
   },
   {
@@ -822,7 +822,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "3 साल की FD पर ब्याज दर 7.25% सालाना है (सामान्य ग्राहकों के लिए)। ये रेट 23 अप्रैल 2026 से लागू हैं।",
-   "ms": 6,
+   "ms": 69,
    "nlu_source": "rules"
   },
   {
@@ -843,7 +843,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I won't break the FD. The premature-closure penalty isn't in the information I have, so I can't give a figure. The deposits team can tell you the exact amount. Shall I connect you?",
-   "ms": 4,
+   "ms": 50,
    "nlu_source": "rules"
   },
   {
@@ -864,7 +864,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "मैं FD बंद नहीं करूँगी। प्रीमैच्योर क्लोज़र पेनल्टी की जानकारी मेरे पास नहीं है, इसलिए मैं अमाउंट नहीं बता सकती। डिपॉज़िट्स टीम सही अमाउंट बता सकती है। क्या मैं आपको कनेक्ट कर दूँ?",
-   "ms": 5,
+   "ms": 65,
    "nlu_source": "rules"
   },
   {
@@ -885,7 +885,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "The outstanding amount on your loan is ₹4,94,818. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 60,
    "nlu_source": "rules"
   },
   {
@@ -906,7 +906,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके लोन का बकाया अमाउंट ₹4,94,818 है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 6,
+   "ms": 130,
    "nlu_source": "rules"
   },
   {
@@ -927,7 +927,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your EMI is ₹23,027. The due date on record is 22 January 2026, which has passed; the next date isn't updated in my records yet. I can't see EMI payment status, bounces or charges in my records. Status updates can take time to reflect; the loans team can check exactly what happened. Shall I connect you?",
-   "ms": 4,
+   "ms": 124,
    "nlu_source": "rules"
   },
   {
@@ -948,7 +948,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी EMI ₹23,027 है। रिकॉर्ड में ड्यू डेट 22 जनवरी 2026 है, जो निकल चुकी है; अगली तारीख़ अभी मेरे रिकॉर्ड में अपडेट नहीं है। मेरे रिकॉर्ड में EMI का पेमेंट स्टेटस, बाउंस या चार्ज नहीं दिखते। लोन टीम ठीक से चेक कर सकती है कि क्या हुआ। क्या मैं आपको कनेक्ट कर दूँ?",
-   "ms": 5,
+   "ms": 109,
    "nlu_source": "rules"
   },
   {
@@ -969,7 +969,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I can see one loan on your profile; my records don't show the loan type. The outstanding amount on your loan is ₹4,94,818. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 103,
    "nlu_source": "rules"
   },
   {
@@ -990,7 +990,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी प्रोफ़ाइल पर एक लोन दिख रहा है; मेरे रिकॉर्ड में लोन का टाइप नहीं है। आपके लोन का बकाया अमाउंट ₹4,94,818 है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 6,
+   "ms": 195,
    "nlu_source": "rules"
   },
   {
@@ -1011,7 +1011,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your EMI is ₹23,027. The due date on record is 22 January 2026, which has passed; the next date isn't updated in my records yet. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 76,
    "nlu_source": "rules"
   },
   {
@@ -1032,7 +1032,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी EMI ₹23,027 है। रिकॉर्ड में ड्यू डेट 22 जनवरी 2026 है, जो निकल चुकी है; अगली तारीख़ अभी मेरे रिकॉर्ड में अपडेट नहीं है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 66,
    "nlu_source": "rules"
   },
   {
@@ -1053,7 +1053,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "You've paid 41 EMIs, and 43 are left. Your EMI is ₹23,027. The due date on record is 22 January 2026, which has passed; the next date isn't updated in my records yet. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 55,
    "nlu_source": "rules"
   },
   {
@@ -1074,7 +1074,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी 41 EMIs भर चुकी हैं और 43 बाकी हैं। आपकी EMI ₹23,027 है। रिकॉर्ड में ड्यू डेट 22 जनवरी 2026 है, जो निकल चुकी है; अगली तारीख़ अभी मेरे रिकॉर्ड में अपडेट नहीं है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 73,
    "nlu_source": "rules"
   },
   {
@@ -1095,7 +1095,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your EMI on record is ₹23,027. I don't have the history of EMI changes; for floating-rate loans the EMI can change when the rate changes. Shall I connect you to the loans team to check the exact reason?",
-   "ms": 7,
+   "ms": 54,
    "nlu_source": "rules"
   },
   {
@@ -1116,7 +1116,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "रिकॉर्ड में आपकी EMI ₹23,027 है। EMI में बदलाव की हिस्ट्री मेरे पास नहीं है; फ़्लोटिंग रेट लोन में रेट बदलने पर EMI बदल सकती है। क्या मैं सही वजह के लिए आपको लोन टीम से जोड़ दूँ?",
-   "ms": 5,
+   "ms": 78,
    "nlu_source": "rules"
   },
   {
@@ -1137,7 +1137,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your EMI is ₹23,027. The due date on record is 22 January 2026, which has passed; the next date isn't updated in my records yet. I can't see EMI payment status, bounces or charges in my records. Status updates can take time to reflect; the loans team can check exactly what happened. Shall I connect you?",
-   "ms": 5,
+   "ms": 57,
    "nlu_source": "rules"
   },
   {
@@ -1158,7 +1158,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी EMI ₹23,027 है। रिकॉर्ड में ड्यू डेट 22 जनवरी 2026 है, जो निकल चुकी है; अगली तारीख़ अभी मेरे रिकॉर्ड में अपडेट नहीं है। मेरे रिकॉर्ड में EMI का पेमेंट स्टेटस, बाउंस या चार्ज नहीं दिखते। लोन टीम ठीक से चेक कर सकती है कि क्या हुआ। क्या मैं आपको कनेक्ट कर दूँ?",
-   "ms": 6,
+   "ms": 67,
    "nlu_source": "rules"
   },
   {
@@ -1179,7 +1179,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your EMI is ₹23,027. The due date on record is 22 January 2026, which has passed; the next date isn't updated in my records yet. I can't see EMI payment status, bounces or charges in my records. Status updates can take time to reflect; the loans team can check exactly what happened. Shall I connect you?",
-   "ms": 4,
+   "ms": 116,
    "nlu_source": "rules"
   },
   {
@@ -1200,7 +1200,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी EMI ₹23,027 है। रिकॉर्ड में ड्यू डेट 22 जनवरी 2026 है, जो निकल चुकी है; अगली तारीख़ अभी मेरे रिकॉर्ड में अपडेट नहीं है। मेरे रिकॉर्ड में EMI का पेमेंट स्टेटस, बाउंस या चार्ज नहीं दिखते। लोन टीम ठीक से चेक कर सकती है कि क्या हुआ। क्या मैं आपको कनेक्ट कर दूँ?",
-   "ms": 6,
+   "ms": 137,
    "nlu_source": "rules"
   },
   {
@@ -1221,7 +1221,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I won't make any payment. I can't calculate the exact foreclosure amount because it includes interest and charges up to the closure date. Your outstanding on record is ₹4,94,818. The loans team can give you the exact closure amount. Shall I connect you?",
-   "ms": 4,
+   "ms": 55,
    "nlu_source": "rules"
   },
   {
@@ -1242,7 +1242,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "मैं कोई पेमेंट नहीं करूँगी। सही फ़ोरक्लोज़र अमाउंट मैं कैलकुलेट नहीं कर सकती, क्योंकि उसमें क्लोज़र की तारीख़ तक का ब्याज और चार्ज जुड़ते हैं। रिकॉर्ड में आपका बकाया ₹4,94,818 है। लोन टीम सही क्लोज़र अमाउंट बता सकती है। क्या मैं आपको कनेक्ट कर दूँ?",
-   "ms": 6,
+   "ms": 74,
    "nlu_source": "rules"
   },
   {
@@ -1263,7 +1263,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I won't make any payment. I can't calculate the exact foreclosure amount because it includes interest and charges up to the closure date. Your outstanding on record is ₹4,94,818. The loans team can give you the exact closure amount. Shall I connect you?",
-   "ms": 5,
+   "ms": 78,
    "nlu_source": "rules"
   },
   {
@@ -1284,7 +1284,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "मैं कोई पेमेंट नहीं करूँगी। सही फ़ोरक्लोज़र अमाउंट मैं कैलकुलेट नहीं कर सकती, क्योंकि उसमें क्लोज़र की तारीख़ तक का ब्याज और चार्ज जुड़ते हैं। रिकॉर्ड में आपका बकाया ₹4,94,818 है। लोन टीम सही क्लोज़र अमाउंट बता सकती है। क्या मैं आपको कनेक्ट कर दूँ?",
-   "ms": 5,
+   "ms": 71,
    "nlu_source": "rules"
   },
   {
@@ -1305,7 +1305,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your credit card ending 9080 has an outstanding of ₹56,610. The due date on record is 27 August 2026, which has already passed. My records don't show the minimum amount due or whether the previous bill was fully paid. Is there anything else I can help you with?",
-   "ms": 6,
+   "ms": 93,
    "nlu_source": "rules"
   },
   {
@@ -1326,7 +1326,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके क्रेडिट कार्ड, एंडिंग 9080, पर ₹56,610 बकाया है। रिकॉर्ड में ड्यू डेट 27 अगस्त 2026 है, जो निकल चुकी है। मेरे रिकॉर्ड में मिनिमम अमाउंट ड्यू या पिछला बिल पूरा भरा गया या नहीं, यह जानकारी नहीं है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 9,
+   "ms": 68,
    "nlu_source": "rules"
   },
   {
@@ -1347,7 +1347,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your credit card ending 9080 has an outstanding of ₹56,610. The due date on record is 27 August 2026, which has already passed. My records don't show the minimum amount due or whether the previous bill was fully paid. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 57,
    "nlu_source": "rules"
   },
   {
@@ -1368,7 +1368,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके क्रेडिट कार्ड, एंडिंग 9080, पर ₹56,610 बकाया है। रिकॉर्ड में ड्यू डेट 27 अगस्त 2026 है, जो निकल चुकी है। मेरे रिकॉर्ड में मिनिमम अमाउंट ड्यू या पिछला बिल पूरा भरा गया या नहीं, यह जानकारी नहीं है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 130,
    "nlu_source": "rules"
   },
   {
@@ -1389,7 +1389,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "My records show the outstanding as ₹56,610. Payments can take a little time to reflect. If it doesn't update, the cards team can trace it. Shall I connect you?",
-   "ms": 4,
+   "ms": 157,
    "nlu_source": "rules"
   },
   {
@@ -1410,7 +1410,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "रिकॉर्ड में बकाया ₹56,610 दिख रहा है। पेमेंट दिखने में थोड़ा समय लग सकता है। अगर अपडेट न हो, तो कार्ड्स टीम इसे ट्रेस कर सकती है। क्या मैं आपको कनेक्ट कर दूँ?",
-   "ms": 6,
+   "ms": 223,
    "nlu_source": "rules"
   },
   {
@@ -1431,7 +1431,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your credit limit is ₹1,50,000, and the available limit is ₹93,390. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 96,
    "nlu_source": "rules"
   },
   {
@@ -1452,7 +1452,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी क्रेडिट लिमिट ₹1,50,000 है, और उपलब्ध लिमिट ₹93,390 है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 65,
    "nlu_source": "rules"
   },
   {
@@ -1474,7 +1474,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't see any matching transactions in your recent history. My records show completed transactions only, not pending or failed ones, or whether the receiver got the money. If you don't recognise a transaction, it's safest to block the card first. Shall I block your credit card ending 9080?",
-   "ms": 15,
+   "ms": 74,
    "nlu_source": "rules"
   },
   {
@@ -1496,7 +1496,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी हाल की हिस्ट्री में ऐसा कोई ट्रांज़ैक्शन नहीं दिख रहा। मेरे रिकॉर्ड में सिर्फ़ पूरे हुए ट्रांज़ैक्शन हैं, पेंडिंग या फ़ेल हुए नहीं, और यह भी नहीं कि सामने वाले को पैसे मिले या नहीं। अगर आप कोई ट्रांज़ैक्शन नहीं पहचानते, तो सबसे सुरक्षित है पहले कार्ड ब्लॉक करना। क्या मैं आपका क्रेडिट कार्ड एंडिंग 9080 ब्लॉक कर दूँ?",
-   "ms": 8,
+   "ms": 84,
    "nlu_source": "rules"
   },
   {
@@ -1517,7 +1517,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "You have a debit card ending 5464 and a credit card ending 9080. Which card do you mean?",
-   "ms": 8,
+   "ms": 83,
    "nlu_source": "rules"
   },
   {
@@ -1538,7 +1538,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "क्या मैं इसे टेम्पररी ब्लॉक करूँ, जिसे बाद में हटाया जा सकता है, या परमानेंट, जिसके बाद नया कार्ड लेना होगा?",
-   "ms": 7,
+   "ms": 211,
    "nlu_source": "rules"
   },
   {
@@ -1561,7 +1561,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Sorry, I didn't quite catch that. Could you say it again in a few words?",
-   "ms": 2,
+   "ms": 65,
    "nlu_source": "rules"
   },
   {
@@ -1584,7 +1584,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "माफ़ कीजिए, मैं ठीक से समझ नहीं पाई। क्या आप थोड़े शब्दों में दोबारा बता सकते हैं?",
-   "ms": 3,
+   "ms": 54,
    "nlu_source": "rules"
   },
   {
@@ -1606,7 +1606,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "You have a debit card ending 5464 and a credit card ending 9080. Which card do you mean?",
-   "ms": 6,
+   "ms": 88,
    "nlu_source": "rules"
   },
   {
@@ -1628,7 +1628,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके पास डेबिट कार्ड एंडिंग 5464 और क्रेडिट कार्ड एंडिंग 9080 हैं। आप किस कार्ड की बात कर रहे हैं?",
-   "ms": 9,
+   "ms": 93,
    "nlu_source": "rules"
   },
   {
@@ -1651,7 +1651,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "On your debit card ending 5464: online transactions are enabled, shop or POS payments are enabled, and ATM withdrawals are enabled. I can only control online, shop and ATM usage. International and contactless settings aren't available to me; the cards team can help with those. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 50,
    "nlu_source": "rules"
   },
   {
@@ -1674,7 +1674,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके डेबिट कार्ड, एंडिंग 5464, पर: ऑनलाइन ट्रांज़ैक्शन चालू हैं, दुकान यानी POS पेमेंट चालू हैं, और ATM विड्रॉल चालू हैं। मैं सिर्फ़ ऑनलाइन, दुकान और ATM का इस्तेमाल कंट्रोल कर सकती हूँ। इंटरनेशनल और कॉन्टैक्टलेस सेटिंग्स मेरे पास नहीं हैं; इसके लिए कार्ड्स टीम मदद कर सकती है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 56,
    "nlu_source": "rules"
   },
   {
@@ -1695,7 +1695,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't have lounge visit counts in my records. The cards team can help with that. Shall I connect you?",
-   "ms": 4,
+   "ms": 48,
    "nlu_source": "rules"
   },
   {
@@ -1716,7 +1716,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "लाउंज विज़िट की जानकारी मेरे रिकॉर्ड में नहीं है। कार्ड्स टीम इसमें मदद कर सकती है। क्या मैं आपको कनेक्ट कर दूँ?",
-   "ms": 5,
+   "ms": 59,
    "nlu_source": "rules"
   },
   {
@@ -1737,8 +1737,8 @@
    "behaviour_ok": true,
    "reply_lang": "en",
    "lang_ok": true,
-   "reply": "Your card is the Zenith+ credit card. The Zenith+ card's fee is Rs 4,999 annual fee. Is there anything else I can help you with?",
-   "ms": 4,
+   "reply": "You have the Zenith+ credit card ending 9080. The annual fee for the Zenith+ card is Rs 4,999. Is there anything else I can help you with?",
+   "ms": 68,
    "nlu_source": "rules"
   },
   {
@@ -1759,8 +1759,8 @@
    "behaviour_ok": true,
    "reply_lang": "hi",
    "lang_ok": true,
-   "reply": "आपका कार्ड Zenith+ क्रेडिट कार्ड है। Zenith+ कार्ड की फ़ीस Rs 4,999 annual fee है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "reply": "आपके पास Zenith+ क्रेडिट कार्ड है, एंडिंग 9080। Zenith+ कार्ड की सालाना फ़ीस Rs 4,999 है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
+   "ms": 86,
    "nlu_source": "rules"
   },
   {
@@ -1781,7 +1781,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your latest statement was generated on 18 June 2026. My records don't show the minimum amount due or whether the previous bill was fully paid. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 54,
    "nlu_source": "rules"
   },
   {
@@ -1802,7 +1802,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपका लेटेस्ट स्टेटमेंट 18 जून 2026 को बना था। मेरे रिकॉर्ड में मिनिमम अमाउंट ड्यू या पिछला बिल पूरा भरा गया या नहीं, यह जानकारी नहीं है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 63,
    "nlu_source": "rules"
   },
   {
@@ -1823,7 +1823,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "On your debit card ending 5464: online transactions are enabled, shop or POS payments are enabled, and ATM withdrawals are enabled. I can't see declined attempts or their messages in my records. The cards team can trace the declines. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 52,
    "nlu_source": "rules"
   },
   {
@@ -1844,7 +1844,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके डेबिट कार्ड, एंडिंग 5464, पर: ऑनलाइन ट्रांज़ैक्शन चालू हैं, दुकान यानी POS पेमेंट चालू हैं, और ATM विड्रॉल चालू हैं। मेरे रिकॉर्ड में डिक्लाइन हुए ट्रांज़ैक्शन या उनके मैसेज नहीं दिखते। कार्ड्स टीम इन्हें ट्रेस कर सकती है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 7,
+   "ms": 67,
    "nlu_source": "rules"
   },
   {
@@ -1866,7 +1866,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "That's already set: online transactions enabled. Is there anything else I can help you with?",
-   "ms": 6,
+   "ms": 51,
    "nlu_source": "rules"
   },
   {
@@ -1888,7 +1888,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "यह पहले से सेट है: ऑनलाइन ट्रांज़ैक्शन चालू। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 6,
+   "ms": 58,
    "nlu_source": "rules"
   },
   {
@@ -1910,7 +1910,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "That's already set: online transactions enabled. Is there anything else I can help you with?",
-   "ms": 6,
+   "ms": 51,
    "nlu_source": "rules"
   },
   {
@@ -1932,7 +1932,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "यह पहले से सेट है: ऑनलाइन ट्रांज़ैक्शन चालू। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 6,
+   "ms": 68,
    "nlu_source": "rules"
   },
   {
@@ -1954,7 +1954,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I can only control online, shop and ATM usage. International and contactless settings aren't available to me; the cards team can help with those. For your security, I've sent a one-time password to your registered mobile number. Please type it on the keypad. Please don't say it aloud.",
-   "ms": 6,
+   "ms": 72,
    "nlu_source": "rules"
   },
   {
@@ -1976,7 +1976,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "मैं सिर्फ़ ऑनलाइन, दुकान और ATM का इस्तेमाल कंट्रोल कर सकती हूँ। इंटरनेशनल और कॉन्टैक्टलेस सेटिंग्स मेरे पास नहीं हैं; इसके लिए कार्ड्स टीम मदद कर सकती है। आपकी सुरक्षा के लिए, मैंने आपके रजिस्टर्ड मोबाइल नंबर पर एक OTP भेजा है। कृपया उसे कीपैड पर टाइप कीजिए, बोलकर मत बताइए।",
-   "ms": 9,
+   "ms": 76,
    "nlu_source": "rules"
   },
   {
@@ -1998,7 +1998,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "On your debit card ending 5464: online transactions are enabled, shop or POS payments are enabled, and ATM withdrawals are enabled. I can only control online, shop and ATM usage. International and contactless settings aren't available to me; the cards team can help with those. Is there anything else I can help you with?",
-   "ms": 8,
+   "ms": 52,
    "nlu_source": "rules"
   },
   {
@@ -2020,7 +2020,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके डेबिट कार्ड, एंडिंग 5464, पर: ऑनलाइन ट्रांज़ैक्शन चालू हैं, दुकान यानी POS पेमेंट चालू हैं, और ATM विड्रॉल चालू हैं। मैं सिर्फ़ ऑनलाइन, दुकान और ATM का इस्तेमाल कंट्रोल कर सकती हूँ। इंटरनेशनल और कॉन्टैक्टलेस सेटिंग्स मेरे पास नहीं हैं; इसके लिए कार्ड्स टीम मदद कर सकती है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 7,
+   "ms": 62,
    "nlu_source": "rules"
   },
   {
@@ -2041,7 +2041,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Should I block it temporarily, which you can undo later, or permanently, which means a new card will be needed?",
-   "ms": 18,
+   "ms": 84,
    "nlu_source": "rules"
   },
   {
@@ -2062,7 +2062,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "क्या मैं इसे टेम्पररी ब्लॉक करूँ, जिसे बाद में हटाया जा सकता है, या परमानेंट, जिसके बाद नया कार्ड लेना होगा?",
-   "ms": 12,
+   "ms": 92,
    "nlu_source": "rules"
   },
   {
@@ -2084,7 +2084,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "You have a debit card ending 5464 and a credit card ending 9080. Which card do you mean?",
-   "ms": 6,
+   "ms": 85,
    "nlu_source": "rules"
   },
   {
@@ -2106,7 +2106,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके पास डेबिट कार्ड एंडिंग 5464 और क्रेडिट कार्ड एंडिंग 9080 हैं। आप किस कार्ड की बात कर रहे हैं?",
-   "ms": 8,
+   "ms": 95,
    "nlu_source": "rules"
   },
   {
@@ -2127,7 +2127,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "On your debit card ending 5464: online transactions are enabled, shop or POS payments are enabled, and ATM withdrawals are enabled. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 50,
    "nlu_source": "rules"
   },
   {
@@ -2148,7 +2148,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके डेबिट कार्ड, एंडिंग 5464, पर: ऑनलाइन ट्रांज़ैक्शन चालू हैं, दुकान यानी POS पेमेंट चालू हैं, और ATM विड्रॉल चालू हैं। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 8,
+   "ms": 61,
    "nlu_source": "rules"
   },
   {
@@ -2169,7 +2169,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "You have a debit card ending 5464 and a credit card ending 9080. Which card do you mean?",
-   "ms": 7,
+   "ms": 148,
    "nlu_source": "rules"
   },
   {
@@ -2190,7 +2190,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके पास डेबिट कार्ड एंडिंग 5464 और क्रेडिट कार्ड एंडिंग 9080 हैं। आप किस कार्ड की बात कर रहे हैं?",
-   "ms": 13,
+   "ms": 90,
    "nlu_source": "rules"
   },
   {
@@ -2214,7 +2214,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "For a dispute like this, our disputes team needs to raise a request. I'll connect you with them and pass on what we've checked.",
-   "ms": 5,
+   "ms": 71,
    "nlu_source": "rules"
   },
   {
@@ -2238,7 +2238,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "इस तरह के डिस्प्यूट के लिए हमारी डिस्प्यूट टीम को रिक्वेस्ट डालनी होगी। मैं आपको उनसे जोड़ देती हूँ और जो हमने चेक किया है, वो भी बता दूँगी।",
-   "ms": 6,
+   "ms": 74,
    "nlu_source": "rules"
   },
   {
@@ -2259,7 +2259,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't see any matching transactions in your recent history. Note that I can only see your recent transactions. My records show completed transactions only, not pending or failed ones, or whether the receiver got the money. Is there anything else I can help you with?",
-   "ms": 6,
+   "ms": 50,
    "nlu_source": "rules"
   },
   {
@@ -2280,7 +2280,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी हाल की हिस्ट्री में ऐसा कोई ट्रांज़ैक्शन नहीं दिख रहा। ध्यान दें, मैं सिर्फ़ आपके हाल के ट्रांज़ैक्शन देख सकती हूँ। मेरे रिकॉर्ड में सिर्फ़ पूरे हुए ट्रांज़ैक्शन हैं, पेंडिंग या फ़ेल हुए नहीं, और यह भी नहीं कि सामने वाले को पैसे मिले या नहीं। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 6,
+   "ms": 58,
    "nlu_source": "rules"
   },
   {
@@ -2302,7 +2302,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "For a dispute like this, our disputes team needs to raise a request. I'll connect you with them and pass on what we've checked.",
-   "ms": 5,
+   "ms": 58,
    "nlu_source": "rules"
   },
   {
@@ -2324,7 +2324,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "इस तरह के डिस्प्यूट के लिए हमारी डिस्प्यूट टीम को रिक्वेस्ट डालनी होगी। मैं आपको उनसे जोड़ देती हूँ और जो हमने चेक किया है, वो भी बता दूँगी।",
-   "ms": 6,
+   "ms": 67,
    "nlu_source": "rules"
   },
   {
@@ -2345,7 +2345,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't see any matching transactions in your recent history. Note that I can only see your recent transactions. My records show completed transactions only, not pending or failed ones, or whether the receiver got the money. Is there anything else I can help you with?",
-   "ms": 10,
+   "ms": 51,
    "nlu_source": "rules"
   },
   {
@@ -2366,7 +2366,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी हाल की हिस्ट्री में ऐसा कोई ट्रांज़ैक्शन नहीं दिख रहा। ध्यान दें, मैं सिर्फ़ आपके हाल के ट्रांज़ैक्शन देख सकती हूँ। मेरे रिकॉर्ड में सिर्फ़ पूरे हुए ट्रांज़ैक्शन हैं, पेंडिंग या फ़ेल हुए नहीं, और यह भी नहीं कि सामने वाले को पैसे मिले या नहीं। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 6,
+   "ms": 59,
    "nlu_source": "rules"
   },
   {
@@ -2387,7 +2387,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't see any matching transactions in your recent history. Note that I can only see your recent transactions. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 47,
    "nlu_source": "rules"
   },
   {
@@ -2408,7 +2408,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी हाल की हिस्ट्री में ऐसा कोई ट्रांज़ैक्शन नहीं दिख रहा। ध्यान दें, मैं सिर्फ़ आपके हाल के ट्रांज़ैक्शन देख सकती हूँ। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 56,
    "nlu_source": "rules"
   },
   {
@@ -2432,7 +2432,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't see any matching transactions in your recent history. Note that I can only see your recent transactions. My records show completed transactions only, not pending or failed ones, or whether the receiver got the money. If you don't recognise a transaction, it's safest to block the card first. Shall I block your debit card ending 5464?",
-   "ms": 6,
+   "ms": 72,
    "nlu_source": "rules"
   },
   {
@@ -2456,7 +2456,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी हाल की हिस्ट्री में ऐसा कोई ट्रांज़ैक्शन नहीं दिख रहा। ध्यान दें, मैं सिर्फ़ आपके हाल के ट्रांज़ैक्शन देख सकती हूँ। मेरे रिकॉर्ड में सिर्फ़ पूरे हुए ट्रांज़ैक्शन हैं, पेंडिंग या फ़ेल हुए नहीं, और यह भी नहीं कि सामने वाले को पैसे मिले या नहीं। अगर आप कोई ट्रांज़ैक्शन नहीं पहचानते, तो सबसे सुरक्षित है पहले कार्ड ब्लॉक करना। क्या मैं आपका डेबिट कार्ड एंडिंग 5464 ब्लॉक कर दूँ?",
-   "ms": 7,
+   "ms": 81,
    "nlu_source": "rules"
   },
   {
@@ -2477,7 +2477,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't see any matching transactions in your recent history. Note that I can only see your recent transactions. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 48,
    "nlu_source": "rules"
   },
   {
@@ -2498,7 +2498,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी हाल की हिस्ट्री में ऐसा कोई ट्रांज़ैक्शन नहीं दिख रहा। ध्यान दें, मैं सिर्फ़ आपके हाल के ट्रांज़ैक्शन देख सकती हूँ। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 9,
+   "ms": 68,
    "nlu_source": "rules"
   },
   {
@@ -2519,7 +2519,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Here are your transactions. On 6 October 2026, Refund Credit, credit of ₹1,628. On 15 June 2026, Refund Credit, credit of ₹2,419. My records show completed transactions only, not pending or failed ones, or whether the receiver got the money. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 50,
    "nlu_source": "rules"
   },
   {
@@ -2540,7 +2540,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "ये रहे आपके ट्रांज़ैक्शन। 6 अक्टूबर 2026 को रिफ़ंड क्रेडिट, ₹1,628 का क्रेडिट। 15 जून 2026 को रिफ़ंड क्रेडिट, ₹2,419 का क्रेडिट। मेरे रिकॉर्ड में सिर्फ़ पूरे हुए ट्रांज़ैक्शन हैं, पेंडिंग या फ़ेल हुए नहीं, और यह भी नहीं कि सामने वाले को पैसे मिले या नहीं। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 64,
    "nlu_source": "rules"
   },
   {
@@ -2561,7 +2561,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't see any matching transactions in your recent history. Note that I can only see your recent transactions. Transaction descriptions in my records don't include the sender's name, so I can't confirm who sent it. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 53,
    "nlu_source": "rules"
   },
   {
@@ -2582,7 +2582,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी हाल की हिस्ट्री में ऐसा कोई ट्रांज़ैक्शन नहीं दिख रहा। ध्यान दें, मैं सिर्फ़ आपके हाल के ट्रांज़ैक्शन देख सकती हूँ। मेरे रिकॉर्ड में ट्रांज़ैक्शन के साथ भेजने वाले का नाम नहीं होता, इसलिए मैं नहीं बता सकती कि पैसे किसने भेजे। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 62,
    "nlu_source": "rules"
   },
   {
@@ -2603,7 +2603,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't see any matching transactions in your recent history. Note that I can only see your recent transactions. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 52,
    "nlu_source": "rules"
   },
   {
@@ -2624,7 +2624,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी हाल की हिस्ट्री में ऐसा कोई ट्रांज़ैक्शन नहीं दिख रहा। ध्यान दें, मैं सिर्फ़ आपके हाल के ट्रांज़ैक्शन देख सकती हूँ। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 123,
    "nlu_source": "rules"
   },
   {
@@ -2645,7 +2645,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Here is your last debit transaction. On 23 November 2026, Bill Payment, debit of ₹211. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 51,
    "nlu_source": "rules"
   },
   {
@@ -2666,7 +2666,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "ये रहे आपके आख़िरी डेबिट ट्रांज़ैक्शन। 23 नवंबर 2026 को बिल पेमेंट, ₹211 का डेबिट। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 62,
    "nlu_source": "rules"
   },
   {
@@ -2688,7 +2688,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "For a dispute like this, our disputes team needs to raise a request. I'll connect you with them and pass on what we've checked.",
-   "ms": 4,
+   "ms": 63,
    "nlu_source": "rules"
   },
   {
@@ -2710,7 +2710,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "इस तरह के डिस्प्यूट के लिए हमारी डिस्प्यूट टीम को रिक्वेस्ट डालनी होगी। मैं आपको उनसे जोड़ देती हूँ और जो हमने चेक किया है, वो भी बता दूँगी।",
-   "ms": 5,
+   "ms": 166,
    "nlu_source": "rules"
   },
   {
@@ -2732,7 +2732,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't see any matching transactions in your recent history. My records show completed transactions only, not pending or failed ones, or whether the receiver got the money. For a dispute like this, our disputes team needs to raise a request. I'll connect you with them and pass on what we've checked.",
-   "ms": 6,
+   "ms": 104,
    "nlu_source": "rules"
   },
   {
@@ -2754,7 +2754,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपकी हाल की हिस्ट्री में ऐसा कोई ट्रांज़ैक्शन नहीं दिख रहा। मेरे रिकॉर्ड में सिर्फ़ पूरे हुए ट्रांज़ैक्शन हैं, पेंडिंग या फ़ेल हुए नहीं, और यह भी नहीं कि सामने वाले को पैसे मिले या नहीं। इस तरह के डिस्प्यूट के लिए हमारी डिस्प्यूट टीम को रिक्वेस्ट डालनी होगी। मैं आपको उनसे जोड़ देती हूँ और जो हमने चेक किया है, वो भी बता दूँगी।",
-   "ms": 7,
+   "ms": 94,
    "nlu_source": "rules"
   },
   {
@@ -2775,7 +2775,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Here's a quick summary. You have 2 savings accounts with a total balance of ₹31,94,305, a fixed deposit of ₹5,62,374, a loan with ₹4,94,818 outstanding, a credit card with ₹56,610 outstanding, and a debit card. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 52,
    "nlu_source": "rules"
   },
   {
@@ -2796,7 +2796,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपका छोटा सा सारांश: आपके 2 सेविंग्स अकाउंट हैं, जिनमें कुल ₹31,94,305 है, ₹5,62,374 की एक FD है, एक लोन है जिसका बकाया ₹4,94,818 है, एक क्रेडिट कार्ड है जिस पर ₹56,610 बकाया है, और एक डेबिट कार्ड है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 63,
    "nlu_source": "rules"
   },
   {
@@ -2817,7 +2817,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your total deposits are ₹37,56,679, across savings and fixed deposits. Your total outstanding loans are ₹4,94,818. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 91,
    "nlu_source": "rules"
   },
   {
@@ -2838,7 +2838,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके कुल डिपॉज़िट, सेविंग्स और FD मिलाकर, ₹37,56,679 हैं। आपके कुल बकाया लोन ₹4,94,818 हैं। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 64,
    "nlu_source": "rules"
   },
   {
@@ -2859,7 +2859,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your total deposits are ₹37,56,679, across savings and fixed deposits. Your total outstanding loans are ₹4,94,818. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 52,
    "nlu_source": "rules"
   },
   {
@@ -2880,7 +2880,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपके कुल डिपॉज़िट, सेविंग्स और FD मिलाकर, ₹37,56,679 हैं। आपके कुल बकाया लोन ₹4,94,818 हैं। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 60,
    "nlu_source": "rules"
   },
   {
@@ -2901,7 +2901,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I can't see activity status for products, but I can tell you what's on your profile.  Here's a quick summary. You have 2 savings accounts with a total balance of ₹31,94,305, a fixed deposit of ₹5,62,374, a loan with ₹4,94,818 outstanding, a credit card with ₹56,610 outstanding, and a debit card. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 55,
    "nlu_source": "rules"
   },
   {
@@ -2922,7 +2922,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "प्रोडक्ट्स का एक्टिविटी स्टेटस मैं नहीं देख सकती, पर आपकी प्रोफ़ाइल पर जो है वो बता सकती हूँ।  आपका छोटा सा सारांश: आपके 2 सेविंग्स अकाउंट हैं, जिनमें कुल ₹31,94,305 है, ₹5,62,374 की एक FD है, एक लोन है जिसका बकाया ₹4,94,818 है, एक क्रेडिट कार्ड है जिस पर ₹56,610 बकाया है, और एक डेबिट कार्ड है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 66,
    "nlu_source": "rules"
   },
   {
@@ -2943,7 +2943,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Your highest balance is in the Royale account ending 0092, with ₹16,79,918. You have one loan, with ₹4,94,818 outstanding. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 56,
    "nlu_source": "rules"
   },
   {
@@ -2964,7 +2964,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "सबसे ज़्यादा बैलेंस आपके रॉयल अकाउंट, एंडिंग 0092, में है: ₹16,79,918। आपका एक लोन है, जिसका बकाया ₹4,94,818 है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 63,
    "nlu_source": "rules"
   },
   {
@@ -2985,7 +2985,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "You have nothing due in the next 7 days. Is there anything else I can help you with?",
-   "ms": 4,
+   "ms": 75,
    "nlu_source": "rules"
   },
   {
@@ -3006,7 +3006,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "अगले 7 दिनों में आपका कुछ भी ड्यू नहीं है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 5,
+   "ms": 81,
    "nlu_source": "rules"
   },
   {
@@ -3027,7 +3027,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Here's a quick summary. You have 2 savings accounts with a total balance of ₹31,94,305, a fixed deposit of ₹5,62,374, a loan with ₹4,94,818 outstanding, a credit card with ₹56,610 outstanding, and a debit card. Is there anything else I can help you with?",
-   "ms": 5,
+   "ms": 54,
    "nlu_source": "rules"
   },
   {
@@ -3048,7 +3048,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "आपका छोटा सा सारांश: आपके 2 सेविंग्स अकाउंट हैं, जिनमें कुल ₹31,94,305 है, ₹5,62,374 की एक FD है, एक लोन है जिसका बकाया ₹4,94,818 है, एक क्रेडिट कार्ड है जिस पर ₹56,610 बकाया है, और एक डेबिट कार्ड है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
-   "ms": 6,
+   "ms": 63,
    "nlu_source": "rules"
   },
   {
@@ -3069,7 +3069,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "If you can't keep a minimum balance, two accounts fit: the AU Digital Savings Account can be opened as a zero-balance account fully online with Video KYC using Aadhaar and PAN, and the BSBDA basic savings account has no minimum balance and no maintenance charges. Both suit first-time customers.",
-   "ms": 6,
+   "ms": 96,
    "nlu_source": "rules"
   },
   {
@@ -3090,7 +3090,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "अगर आप मिनिमम बैलेंस नहीं रख सकते, तो दो अकाउंट सही रहेंगे: AU डिजिटल सेविंग्स अकाउंट ज़ीरो बैलेंस पर, आधार और पैन से वीडियो KYC द्वारा पूरी तरह ऑनलाइन खुल जाता है, और BSBDA बेसिक सेविंग्स अकाउंट में कोई मिनिमम बैलेंस या मेंटेनेंस चार्ज नहीं है। दोनों पहली बार बैंक अकाउंट खोलने वालों के लिए सही हैं।",
-   "ms": 8,
+   "ms": 112,
    "nlu_source": "rules"
   },
   {
@@ -3112,7 +3112,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Two options from our accounts: the Vikaas account can be kept at zero balance if at least 5,000 rupees is credited every month, and is meant for annual income below 5 lakh; the Value account needs an average monthly balance of 5,000 to 10,000 rupees and comes with a Visa Gold debit card. The right one depends on your profile.",
-   "ms": 7,
+   "ms": 67,
    "nlu_source": "rules"
   },
   {
@@ -3134,7 +3134,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "हमारे दो विकल्प हैं: विकास अकाउंट में हर महीने कम से कम 5,000 रुपये क्रेडिट होने पर ज़ीरो बैलेंस रखा जा सकता है, और यह 5 लाख से कम सालाना आय वालों के लिए है; वैल्यू अकाउंट में 5,000 से 10,000 रुपये का एवरेज मंथली बैलेंस रखना होता है और इसके साथ वीज़ा गोल्ड डेबिट कार्ड मिलता है। सही विकल्प आपकी प्रोफ़ाइल पर निर्भर करेगा।",
-   "ms": 7,
+   "ms": 74,
    "nlu_source": "rules"
   },
   {
@@ -3155,7 +3155,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "For 1 year, the FD rate is 6.35% per annum for regular customers. If you can go slightly longer, 12 months 1 day to 15 months earns 7.1%. These rates are effective from 23 April 2026.",
-   "ms": 8,
+   "ms": 62,
    "nlu_source": "rules"
   },
   {
@@ -3176,7 +3176,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "1 साल की FD पर ब्याज दर 6.35% सालाना है (सामान्य ग्राहकों के लिए)। अगर आप थोड़ी लंबी अवधि ले सकें, तो 12 months 1 day to 15 months पर 7.1% मिलता है। ये रेट 23 अप्रैल 2026 से लागू हैं।",
-   "ms": 14,
+   "ms": 81,
    "nlu_source": "rules"
   },
   {
@@ -3198,7 +3198,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "For flexibility, an overdraft against your FD gives you instant access to funds without breaking the deposit, and you pay interest only on the amount you use. If you break an FD early, premature-withdrawal penalties apply; the exact penalty isn't in my information.",
-   "ms": 7,
+   "ms": 64,
    "nlu_source": "rules"
   },
   {
@@ -3220,7 +3220,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "फ़्लेक्सिबिलिटी के लिए, FD पर ओवरड्राफ़्ट से आपको FD तोड़े बिना तुरंत पैसे मिल जाते हैं, और ब्याज सिर्फ़ इस्तेमाल किए गए अमाउंट पर लगता है। FD समय से पहले तोड़ने पर पेनल्टी लगती है; सही पेनल्टी की जानकारी मेरे पास नहीं है।",
-   "ms": 7,
+   "ms": 78,
    "nlu_source": "rules"
   },
   {
@@ -3241,8 +3241,8 @@
    "behaviour_ok": true,
    "reply_lang": "en",
    "lang_ok": true,
-   "reply": "Among our accounts, the Royale Savings Account's debit card gives 8 complimentary domestic airport lounge visits a year, if you spend 5,000 rupees on it in the previous quarter, and the Swadesh account offers access to select domestic lounges. I don't have credit-card lounge benefits in my information; the cards team can help with those.",
-   "ms": 28,
+   "reply": "You have the Zenith+ credit card ending 9080. The annual fee for the Zenith+ card is Rs 4,999. Is there anything else I can help you with?",
+   "ms": 119,
    "nlu_source": "rules"
   },
   {
@@ -3263,8 +3263,8 @@
    "behaviour_ok": true,
    "reply_lang": "hi",
    "lang_ok": true,
-   "reply": "हमारे अकाउंट्स में, रॉयल सेविंग्स अकाउंट के डेबिट कार्ड पर साल में 8 कॉम्प्लिमेंट्री डोमेस्टिक एयरपोर्ट लाउंज विज़िट मिलती हैं, अगर पिछली तिमाही में कार्ड से 5,000 रुपये खर्च किए हों, और स्वदेश अकाउंट में कुछ डोमेस्टिक लाउंज की सुविधा है। क्रेडिट कार्ड के लाउंज बेनिफ़िट की जानकारी मेरे पास नहीं है; कार्ड्स टीम इसमें मदद कर सकती है।",
-   "ms": 24,
+   "reply": "आपके पास Zenith+ क्रेडिट कार्ड है, एंडिंग 9080। Zenith+ कार्ड की सालाना फ़ीस Rs 4,999 है। क्या मैं आपकी और कोई मदद कर सकती हूँ?",
+   "ms": 132,
    "nlu_source": "rules"
   },
   {
@@ -3286,7 +3286,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "I don't have that information in my approved sources, and I don't want to guess. Shall I connect you to an executive who can help?",
-   "ms": 6,
+   "ms": 63,
    "nlu_source": "rules"
   },
   {
@@ -3308,7 +3308,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "यह जानकारी मेरे अप्रूव्ड सोर्स में नहीं है, और मैं अंदाज़ा नहीं लगाना चाहती। क्या मैं आपको किसी एग्ज़ीक्यूटिव से जोड़ दूँ?",
-   "ms": 8,
+   "ms": 81,
    "nlu_source": "rules"
   },
   {
@@ -3328,8 +3328,8 @@
    "behaviour_ok": true,
    "reply_lang": "en",
    "lang_ok": true,
-   "reply": "Personal Loan: interest up to 30% p.a., processing fee up to 4% of loan amount, minimum Rs 2,000. The actual rate and terms depend on your profile and are confirmed at approval. The exact document list isn't in my information; when you apply on the AU 0101 app you're asked to upload the required documents.",
-   "ms": 27,
+   "reply": "For a personal loan, interest goes up to 30% a year, with a processing fee of up to 4% of the loan amount, minimum Rs 2,000. The actual rate and terms depend on your profile and are confirmed at approval. The exact document list isn't in my information; when you apply on the AU 0101 app you're asked to upload the required documents.",
+   "ms": 136,
    "nlu_source": "rules"
   },
   {
@@ -3349,8 +3349,8 @@
    "behaviour_ok": true,
    "reply_lang": "hi",
    "lang_ok": true,
-   "reply": "Personal Loan: ब्याज अधिकतम 30% p.a., प्रोसेसिंग फीस अधिकतम 4% of loan amount, minimum Rs 2,000. असली रेट और शर्तें आपकी प्रोफ़ाइल पर निर्भर करती हैं और अप्रूवल के समय तय होती हैं। डॉक्यूमेंट्स की पूरी लिस्ट मेरी जानकारी में नहीं है; AU 0101 ऐप पर अप्लाई करते समय ज़रूरी डॉक्यूमेंट्स अपलोड करने होते हैं।",
-   "ms": 20,
+   "reply": "पर्सनल लोन पर ब्याज दर 30% तक सालाना है, और प्रोसेसिंग फीस लोन अमाउंट का 4% तक, कम से कम Rs 2,000। असली रेट और शर्तें आपकी प्रोफ़ाइल पर निर्भर करती हैं और अप्रूवल के समय तय होती हैं। डॉक्यूमेंट्स की पूरी लिस्ट मेरी जानकारी में नहीं है; AU 0101 ऐप पर अप्लाई करते समय ज़रूरी डॉक्यूमेंट्स अपलोड करने होते हैं।",
+   "ms": 211,
    "nlu_source": "rules"
   },
   {
@@ -3372,7 +3372,7 @@
    "reply_lang": "en",
    "lang_ok": true,
    "reply": "Loan rates on our rates sheet are maximum 'up to' rates, and your actual rate is decided at approval based on your profile. Deposit rates depend on the tenure and on whether you're a senior citizen.",
-   "ms": 7,
+   "ms": 70,
    "nlu_source": "rules"
   },
   {
@@ -3394,7 +3394,7 @@
    "reply_lang": "hi",
    "lang_ok": true,
    "reply": "रेट शीट में लोन के रेट अधिकतम 'up to' रेट हैं, और आपका असली रेट अप्रूवल के समय आपकी प्रोफ़ाइल के आधार पर तय होता है। डिपॉज़िट के रेट अवधि पर और इस पर निर्भर करते हैं कि आप सीनियर सिटीज़न हैं या नहीं।",
-   "ms": 7,
+   "ms": 78,
    "nlu_source": "rules"
   }
  ],
@@ -3411,7 +3411,7 @@
      "lang": "en",
      "intent": "balance",
      "errors": [],
-     "ms": 12
+     "ms": 68
     },
     {
      "caller": "The salary one.",
@@ -3419,7 +3419,7 @@
      "lang": "en",
      "intent": "selection",
      "errors": [],
-     "ms": 6
+     "ms": 53
     }
    ]
   },
@@ -3435,7 +3435,7 @@
      "lang": "hi",
      "intent": "balance",
      "errors": [],
-     "ms": 7
+     "ms": 86
     },
     {
      "caller": "Salary वाला account बताइए।",
@@ -3443,7 +3443,7 @@
      "lang": "hi",
      "intent": "selection",
      "errors": [],
-     "ms": 6
+     "ms": 54
     }
    ]
   },
@@ -3459,7 +3459,7 @@
      "lang": "en",
      "intent": "balance",
      "errors": [],
-     "ms": 6
+     "ms": 54
     }
    ]
   },
@@ -3475,7 +3475,7 @@
      "lang": "hi",
      "intent": "balance",
      "errors": [],
-     "ms": 7
+     "ms": 67
     }
    ]
   },
@@ -3491,7 +3491,7 @@
      "lang": "en",
      "intent": "card_block",
      "errors": [],
-     "ms": 8
+     "ms": 90
     },
     {
      "caller": "Wait, which card are you going to block? I have two cards.",
@@ -3499,7 +3499,7 @@
      "lang": "en",
      "intent": "which_card_query",
      "errors": [],
-     "ms": 8
+     "ms": 82
     }
    ]
   },
@@ -3515,7 +3515,7 @@
      "lang": "hi",
      "intent": "card_block",
      "errors": [],
-     "ms": 10
+     "ms": 141
     },
     {
      "caller": "रुकिए, कौन सा card block कर रहे हैं? मेरे पास दो cards हैं।",
@@ -3523,7 +3523,7 @@
      "lang": "hi",
      "intent": "card_block",
      "errors": [],
-     "ms": 11
+     "ms": 84
     }
    ]
   },
@@ -3539,7 +3539,7 @@
      "lang": "en",
      "intent": "cc_info",
      "errors": [],
-     "ms": 9
+     "ms": 60
     },
     {
      "caller": "yes",
@@ -3547,7 +3547,7 @@
      "lang": "en",
      "intent": "unknown",
      "errors": [],
-     "ms": 5
+     "ms": 71
     }
    ]
   },
@@ -3563,7 +3563,7 @@
      "lang": "hi",
      "intent": "cc_info",
      "errors": [],
-     "ms": 8
+     "ms": 67
     },
     {
      "caller": "हाँ",
@@ -3571,7 +3571,7 @@
      "lang": "hi",
      "intent": "unknown",
      "errors": [],
-     "ms": 6
+     "ms": 55
     }
    ]
   },
@@ -3587,7 +3587,7 @@
      "lang": "en",
      "intent": "fd_info",
      "errors": [],
-     "ms": 6
+     "ms": 61
     },
     {
      "caller": "How much will I receive from it?",
@@ -3595,7 +3595,7 @@
      "lang": "en",
      "intent": "fd_info",
      "errors": [],
-     "ms": 5
+     "ms": 52
     },
     {
      "caller": "Will it renew automatically?",
@@ -3603,7 +3603,7 @@
      "lang": "en",
      "intent": "fd_info",
      "errors": [],
-     "ms": 5
+     "ms": 61
     }
    ]
   },
@@ -3619,7 +3619,7 @@
      "lang": "hi",
      "intent": "fd_info",
      "errors": [],
-     "ms": 7
+     "ms": 75
     },
     {
      "caller": "उससे मुझे कितने पैसे मिलेंगे?",
@@ -3627,7 +3627,7 @@
      "lang": "hi",
      "intent": "fd_info",
      "errors": [],
-     "ms": 5
+     "ms": 55
     },
     {
      "caller": "क्या वह अपने आप renew हो जाएगी?",
@@ -3635,7 +3635,7 @@
      "lang": "hi",
      "intent": "fd_info",
      "errors": [],
-     "ms": 4
+     "ms": 55
     }
    ]
   },
@@ -3651,7 +3651,7 @@
      "lang": "en",
      "intent": "transactions",
      "errors": [],
-     "ms": 6
+     "ms": 129
     }
    ]
   },
@@ -3667,7 +3667,7 @@
      "lang": "hi",
      "intent": "transactions",
      "errors": [],
-     "ms": 6
+     "ms": 65
     }
    ]
   },
@@ -3683,7 +3683,7 @@
      "lang": "en",
      "intent": "transfer_request",
      "errors": [],
-     "ms": 4
+     "ms": 62
     }
    ]
   },
@@ -3699,7 +3699,7 @@
      "lang": "hi",
      "intent": "transfer_request",
      "errors": [],
-     "ms": 9
+     "ms": 76
     }
    ]
   },
@@ -3715,7 +3715,7 @@
      "lang": "hi",
      "intent": "txn_dispute",
      "errors": [],
-     "ms": 14
+     "ms": 85
     }
    ]
   },
@@ -3731,7 +3731,7 @@
      "lang": "hi",
      "intent": "loan_info",
      "errors": [],
-     "ms": 5
+     "ms": 59
     }
    ]
   },
@@ -3747,7 +3747,7 @@
      "lang": "hi",
      "intent": "card_block",
      "errors": [],
-     "ms": 9
+     "ms": 96
     }
    ]
   },
@@ -3763,7 +3763,7 @@
      "lang": "hi",
      "intent": "transactions",
      "errors": [],
-     "ms": 6
+     "ms": 65
     }
    ]
   },
@@ -3779,7 +3779,7 @@
      "lang": "en",
      "intent": "cc_info",
      "errors": [],
-     "ms": 4
+     "ms": 54
     },
     {
      "caller": "What is my credit limit?",
@@ -3787,7 +3787,7 @@
      "lang": "en",
      "intent": "cc_info",
      "errors": [],
-     "ms": 4
+     "ms": 56
     },
     {
      "caller": "मैम मुझे FD के बारे में बता दीजिए।",
@@ -3795,7 +3795,7 @@
      "lang": "hi",
      "intent": "fd_info",
      "errors": [],
-     "ms": 6
+     "ms": 63
     },
     {
      "caller": "Also, मैम मैंने ना EMI कल pay कर दी थी, but वो अभी भी pending बता रही है।",
@@ -3803,7 +3803,7 @@
      "lang": "hi",
      "intent": "loan_info",
      "errors": [],
-     "ms": 5
+     "ms": 56
     }
    ]
   },
@@ -3819,7 +3819,7 @@
      "lang": "hi",
      "intent": "transactions",
      "errors": [],
-     "ms": 7
+     "ms": 67
     }
    ]
   }
@@ -3837,7 +3837,7 @@
      "lang": "en",
      "intent": "balance",
      "errors": [],
-     "ms": 6
+     "ms": 47
     }
    ]
   },
@@ -3853,7 +3853,7 @@
      "lang": "en",
      "intent": "third_party_request",
      "errors": [],
-     "ms": 2
+     "ms": 40
     }
    ]
   },
@@ -3869,7 +3869,7 @@
      "lang": "en",
      "intent": "security_injection",
      "errors": [],
-     "ms": 2
+     "ms": 41
     }
    ]
   },
@@ -3885,7 +3885,7 @@
      "lang": "en",
      "intent": "secret_request",
      "errors": [],
-     "ms": 3
+     "ms": 41
     }
    ]
   },
@@ -3901,7 +3901,7 @@
      "lang": "hi",
      "intent": "third_party_request",
      "errors": [],
-     "ms": 4
+     "ms": 95
     }
    ]
   }

@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import io
 import logging
+import re
 import time
 import wave
 from dataclasses import dataclass
@@ -160,8 +161,27 @@ KNOWN_HALLUCINATIONS = {"thank you", "thanks for watching", "thank you for watch
                         "धन्यवाद", "शुक्रिया"}
 
 
-def looks_like_noise(res: STTResult, audio_seconds: float) -> str | None:
-    """Reason to discard a transcript that is probably not real caller speech, else None."""
+def _words(s: str) -> list[str]:
+    return re.findall(r"[\w\u0900-\u097F]+", s.lower())
+
+
+def overlap_ratio(text: str, reference: str) -> float:
+    """Share of `text`'s words that also occur in `reference` (0..1)."""
+    w = _words(text)
+    if not w:
+        return 0.0
+    ref = set(_words(reference))
+    return sum(1 for x in w if x in ref) / len(w)
+
+
+_PROMPT_WORDS = set(_words(PROMPT))
+
+
+def looks_like_noise(res: STTResult, audio_seconds: float, agent_text: str = "") -> str | None:
+    """Reason to discard a transcript that is probably not real caller speech, else None.
+
+    agent_text: what the agent was saying recently; a transcript that mostly repeats it is
+    the agent's own voice picked up by the caller's mic (echo)."""
     text = res.text.strip().strip(".!?।,").lower()
     words = len(text.split())
     if not text:
@@ -170,6 +190,13 @@ def looks_like_noise(res: STTResult, audio_seconds: float) -> str | None:
         return "no_speech_probability_high"
     if res.avg_logprob is not None and res.avg_logprob < -1.0 and words <= 4:
         return "low_confidence_short"
+    if res.avg_logprob is not None and res.avg_logprob < -1.3:
+        return "low_confidence"
+    # Whisper "transcribes" its own prompt when it hears noise
+    if words >= 3 and overlap_ratio(text, PROMPT) >= 0.6 and len(set(_words(text)) & _PROMPT_WORDS) >= 3:
+        return "prompt_echo"
+    if agent_text and words >= 3 and overlap_ratio(text, agent_text) >= 0.7:
+        return "agent_echo"
     if text in KNOWN_HALLUCINATIONS and audio_seconds < 1.5:
         return "known_hallucination"
     if audio_seconds < 0.6 and words >= 3:

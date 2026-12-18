@@ -7,15 +7,20 @@ Wire protocol (browser <-> server)
   server -> client  binary : 0x01 + WAV  (agent speech clip)   |  0x02 + PCM16 16 kHz (human-agent audio stream)
                     json   : call | transcript | agent | speak | stop_audio | sms | transfer | event | metrics | end
 
-Barge-in: if the caller starts speaking while agent audio is playing, playback is stopped
-immediately and the pending speech is cancelled. Latency masking: if the brain takes longer
+Barge-in: if the caller talks over agent audio (sustained, loud, voiced speech; see
+app/voice/vad.py), playback is stopped and the pending speech is cancelled. Echo of the agent's
+own voice is ignored, and if an interruption turns out to be noise (STT finds no words) the
+agent resumes from the sentence it was cut off in. The client reports each finished clip
+({"type":"clip_done"}) so the server knows exactly which sentences were heard. Latency masking: if the brain takes longer
 than FILLER_MS, a short pre-synthesised filler ("one moment, let me check") is played.
 """
 from __future__ import annotations
 
 import asyncio
+import collections
 import json
 import logging
+import re
 import time
 from typing import Any
 
@@ -31,6 +36,9 @@ from app.voice.vad import Endpointer
 
 log = logging.getLogger("vaani.session")
 FILLER_MS = 900
+ACK_MS = 700          # if the first clip of a reply isn't synthesised by then, say a short cached acknowledgement
+ACKS = {"en": ["Right.", "Okay.", "Got it."], "hi": ["जी।", "जी, ठीक है।"]}   # pre-synthesised at startup (app/main.py)
+NO_ACK_START = re.compile(r"^(sorry|i'm sorry|sure|thank|okay|right|got it|माफ़|माफ|जी|धन्यवाद|ठीक)", re.I)
 SESSIONS: dict[str, "CallSession"] = {}
 
 
@@ -38,15 +46,22 @@ class CallSession:
     def __init__(self, ws: WebSocket, llm, stt: BaseSTT, tts: BaseTTS):
         self.ws, self.llm, self.stt, self.tts = ws, llm, stt, tts
         self.conv: Conversation | None = None
-        self.vad = Endpointer(settings.vad_aggressiveness, end_silence_ms=settings.end_silence_ms)
-        self.agent_speaking = False
+        self.vad = Endpointer(settings.vad_aggressiveness, end_silence_ms=settings.end_silence_ms,
+                              barge_in_ms=settings.barge_in_ms, barge_rms=settings.barge_in_rms)
+        # sentences sent to the client but not yet reported played (None = filler clip)
+        self.unplayed: collections.deque[str | None] = collections.deque()
+        self.unsent: list[str] = []          # sentences of the current reply not yet sent
+        self.speaking_lang = "en"
+        self.recent_agent_text: collections.deque[str] = collections.deque(maxlen=2)   # for echo detection
+        self.interrupted: tuple[str, list[str]] | None = None   # (lang, remaining) after a barge-in
         self.speak_task: asyncio.Task | None = None
         self.turn_lock = asyncio.Lock()
         self.human_ws: WebSocket | None = None
         self.human_mode = False
         self.rate = 1.0
         self.closed = False
-        self._filler_cache: dict[str, Any] = {}
+        self._turn_filler = False
+        self._ack_i = 0
         self._send_lock = asyncio.Lock()
 
     # ------------------------------------------------------------------ io helpers
@@ -93,6 +108,15 @@ class CallSession:
                 pass
         self.closed = True
 
+    @property
+    def agent_speaking(self) -> bool:
+        """True while the caller's speaker is (or is about to be) playing agent audio."""
+        return bool(self.unplayed)
+
+    def _clear_speech(self) -> None:
+        self.unplayed.clear()
+        self.unsent = []
+
     # ------------------------------------------------------------------ inbound
     async def on_audio(self, data: bytes) -> None:
         if self.human_mode:
@@ -102,9 +126,12 @@ class CallSession:
                 except Exception:  # noqa: BLE001
                     pass
             return
+        self.vad.agent_speaking = self.agent_speaking
         for ev, pcm in self.vad.feed(data):
-            if ev == "speech_start" and self.agent_speaking:
+            if ev == "barge_in" and self.agent_speaking:
                 await self.barge_in()
+            elif ev == "echo":
+                log.debug("dropped segment heard during agent playback (echo)")
             elif ev == "utterance":
                 asyncio.create_task(self.handle_utterance(pcm, time.perf_counter()))
 
@@ -120,16 +147,21 @@ class CallSession:
                 await self.human_ws.send_text(json.dumps({"type": "caller_text", "text": text}, ensure_ascii=False))
             else:
                 asyncio.create_task(self.run_turn(text=text))
-        elif typ == "playback_done":
-            self.agent_speaking = False
+        elif typ == "clip_done":
+            if self.unplayed:
+                self.unplayed.popleft()
+        elif typ == "playback_done":   # client audio queue drained
+            self.unplayed.clear()
         elif typ == "barge_in":   # client-side VAD (used in browser-speech mode)
             if self.agent_speaking:
                 await self.barge_in()
 
     async def barge_in(self) -> None:
+        remaining = [s for s in self.unplayed if s] + list(self.unsent)
+        self.interrupted = (self.speaking_lang, remaining) if remaining else None
         if self.speak_task and not self.speak_task.done():
             self.speak_task.cancel()
-        self.agent_speaking = False
+        self._clear_speech()
         await self.send({"type": "stop_audio"})
         if self.conv:
             audit.log(self.conv.call_id, "barge_in", {"note": "caller interrupted agent speech; playback stopped"})
@@ -147,10 +179,11 @@ class CallSession:
             await self.speak(Reply(lang=self.conv.lang.reply_lang, texts=[t("not_understood", self.conv.lang.reply_lang)]))
             return
         text = res.text.strip()
-        reason = looks_like_noise(res, len(pcm) / 32000)
+        reason = looks_like_noise(res, len(pcm) / 32000, agent_text=" ".join(self.recent_agent_text))
         if reason:
             audit.log(self.conv.call_id, "stt_discarded", {"reason": reason, "confidence": res.confidence,
                                                            "avg_logprob": res.avg_logprob, "audio_s": round(len(pcm) / 32000, 2)})
+            await self.resume_interrupted()
             return
         shown = "[sensitive input redacted]" if self.conv.stage in ("auth_otp",) and any(c.isdigit() for c in text) else text
         await self.send({"type": "transcript", "role": "caller", "text": shown, "lang": res.language, "stt_ms": res.latency_ms})
@@ -159,6 +192,17 @@ class CallSession:
                                                                          "avg_logprob": res.avg_logprob},
                             t_end=t_end, stt_ms=res.latency_ms)
 
+    async def resume_interrupted(self) -> None:
+        """A barge-in turned out to be noise: finish what the agent was saying."""
+        if not self.interrupted or not self.conv or self.conv.ended:
+            return
+        lang, remaining = self.interrupted
+        self.interrupted = None
+        audit.log(self.conv.call_id, "resumed", {"note": "interruption was noise; agent resumed speaking",
+                                                 "sentences": len(remaining)})
+        async with self.turn_lock:
+            await self.speak(Reply(lang=lang, texts=remaining), announce=False)
+
     # ------------------------------------------------------------------ turn
     async def run_turn(self, text: str = "", dtmf: str | None = None, stt_lang: str | None = None,
                        stt_meta: dict | None = None, t_end: float | None = None, stt_ms: int = 0) -> None:
@@ -166,14 +210,17 @@ class CallSession:
             return
         async with self.turn_lock:
             t_end = t_end or time.perf_counter()
-            if self.speak_task and not self.speak_task.done():
-                self.speak_task.cancel()
-                await self.send({"type": "stop_audio"})
+            self.interrupted = None
+            if self.speak_task and not self.speak_task.done() or self.unplayed:
+                if self.speak_task:
+                    self.speak_task.cancel()
+                self._clear_speech()
+                await self.send({"type": "stop_audio", "silent": True})
             brain = asyncio.create_task(self.conv.handle_turn(text=text, dtmf=dtmf, stt_lang=stt_lang, stt_meta=stt_meta))
-            filler_sent = False
+            filler_sent = self._turn_filler = False
             done, _ = await asyncio.wait({brain}, timeout=FILLER_MS / 1000)
             if not done:
-                filler_sent = True
+                filler_sent = self._turn_filler = True
                 await self.play_filler(self.conv.lang.reply_lang)
             reply = await brain
             brain_ms = reply.meta.get("processing_ms", 0)
@@ -185,13 +232,12 @@ class CallSession:
 
     async def play_filler(self, lang: str) -> None:
         if self.tts.client_side or self.tts.name == "none":
+            self.unplayed.append(None)
             await self.send({"type": "speak", "text": t("filler_check", lang), "lang": lang, "filler": True})
             return
-        if lang not in self._filler_cache:
-            self._filler_cache[lang] = await self.tts.synth(t("filler_check", lang), lang, self.rate)
-        a = self._filler_cache[lang]
+        a = await self.tts.speak(t("filler_check", lang), lang, self.rate)
         if a.wav:
-            self.agent_speaking = True
+            self.unplayed.append(None)
             await self.send_bytes(b"\x01" + a.wav)
 
     async def speak(self, reply: Reply, t_end: float | None = None, announce: bool = True) -> dict:
@@ -224,30 +270,59 @@ class CallSession:
     async def _speak_audio(self, reply: Reply, t_end: float | None, out: dict) -> None:
         if self.tts.name == "none":
             return
+        self.speaking_lang = reply.lang
+        self.recent_agent_text.append(reply.text)
+        self.unsent = split_sentences(reply.text)
         first = True
-        for sentence in split_sentences(reply.text):
+        while self.unsent:
+            sentence = self.unsent[0]
             if self.tts.client_side:
                 from app.providers.tts import to_speech_text
+                self.unsent.pop(0)
+                self.unplayed.append(sentence)
                 await self.send({"type": "speak", "text": to_speech_text(sentence, reply.lang, "browser"), "lang": reply.lang, "rate": self.rate})
-                self.agent_speaking = True
                 if first and t_end:
                     out["e2e_ms"] = int((time.perf_counter() - t_end) * 1000)
                 first = False
                 continue
             try:
-                audio = await self.tts.synth(sentence, reply.lang, self.rate)
+                if first and t_end:
+                    audio = await self._synth_with_ack(sentence, reply.lang)
+                else:
+                    audio = await self.tts.speak(sentence, reply.lang, self.rate)
             except Exception as e:  # noqa: BLE001
                 audit.log(self.conv.call_id, "error", {"where": "tts", "error": repr(e)[:200]})
+                self.unsent.pop(0)
+                self.unplayed.append(sentence)
                 await self.send({"type": "speak", "text": sentence, "lang": reply.lang})
                 continue
+            self.unsent.pop(0)
             if audio.wav:
-                self.agent_speaking = True
+                self.unplayed.append(sentence)
                 await self.send_bytes(b"\x01" + audio.wav)
                 if first:
                     out["tts_ms"] = audio.latency_ms
                     if t_end:
                         out["e2e_ms"] = int((time.perf_counter() - t_end) * 1000)
                     first = False
+
+    async def _synth_with_ack(self, sentence: str, lang: str):
+        """First clip of a reply: if synthesis is slow, fill the gap with a cached "Right." / "जी।"
+        (as human agents do) instead of silence."""
+        job = asyncio.ensure_future(self.tts.speak(sentence, lang, self.rate))
+        try:
+            done, _ = await asyncio.wait({job}, timeout=ACK_MS / 1000)
+            if not done and not self._turn_filler and not NO_ACK_START.match(sentence.strip()):
+                options = ACKS.get(lang, ACKS["en"])
+                ack = self.tts.cached(options[self._ack_i % len(options)], lang, self.rate)   # never synthesise here
+                self._ack_i += 1
+                if ack and ack.wav:
+                    self.unplayed.append(None)
+                    await self.send_bytes(b"\x01" + ack.wav)
+            return await job
+        finally:
+            if not job.done():
+                job.cancel()
 
     # ------------------------------------------------------------------ human agent bridge
     async def attach_human(self, ws: WebSocket) -> None:

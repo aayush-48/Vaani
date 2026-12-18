@@ -6,6 +6,7 @@ chat and the benchmark all drive the same object with `handle_turn()`.
 from __future__ import annotations
 
 import asyncio
+import re
 import logging
 import time
 from dataclasses import dataclass, field
@@ -15,7 +16,7 @@ from typing import Any
 from app.config import settings
 from app.core import audit, kb, nlu_llm
 from app.core.language import LanguagePolicy, detect
-from app.core.nlu_rules import NLUResult, extract_digits, extract_name, yes_no
+from app.core.nlu_rules import NLUResult, extract_digits, extract_name, norm, yes_no
 from app.core.numbers import fmt_date, fmt_rate, inr
 from app.core.policy import Confirmation, Policy, PolicyDenied
 from app.core.templates import acct_type, dept, desc, t, w
@@ -145,7 +146,14 @@ class Conversation:
         if st == "confirm":
             return await self._confirm_turn(text, dtmf, lang)
         if st == "csat":
-            return self._csat_turn(text, dtmf, lang)
+            if text and not dtmf and not extract_digits(text):
+                from app.core.nlu_rules import parse
+                q = parse(text)
+                if q.intent in PERSONAL | {"kb_question", "transfer_request", "card_block", "card_unblock", "card_controls"}:
+                    # a new request instead of a rating: carry on with the call
+                    self.stage = st = "normal"
+            if st == "csat":
+                return self._csat_turn(text, dtmf, lang)
         if st == "transferred":
             r.texts.append(t("transfer", lang, dept=dept(self.offer.get("dept", "customer_care") if self.offer else "customer_care", lang)))
             return r
@@ -177,6 +185,7 @@ class Conversation:
 
     async def _route(self, nlu: NLUResult, text: str, lang: str) -> Reply:
         r = Reply(lang=lang)
+        nlu = self._public_or_personal(nlu, text)
         intent = nlu.intent
         if intent not in ("unknown", "selection", "yes", "no"):
             self.intents.append(intent)
@@ -190,8 +199,10 @@ class Conversation:
                 return await self._start_auth(r, lang)
             return await self._run_goal(nlu, lang, r)
 
+        if intent == "kb_question" and self._own_card_fee_question(text):
+            return await self._route(NLUResult("cc_info", nlu.confidence, {"aspect": "fee"}), text, lang)
         if intent == "kb_question":
-            return await self._kb(text, nlu, lang, r)
+            return await self._kb(self._with_kb_context(text), nlu, lang, r)
         if intent == "transfer_request":
             return self._transfer(r, lang, self._dept_for_context(), "customer_request")
         if intent == "frustration":
@@ -234,6 +245,11 @@ class Conversation:
                 return await self._run_goal(merged, lang, r)
         if intent == "cancel":
             r.texts += [t("cancelled", lang), t("anything_else", lang)]
+            return r
+        if intent == "yes" or (intent == "unknown" and yes_no(text) == "yes"):
+            # "yes" / "okay" with nothing pending: acknowledge instead of "I didn't catch that"
+            r.texts.append(t("anything_else", lang))
+            self.stage, self.offer = "offer", {"kind": "anything_else"}
             return r
         if tl_explicit := detect(text).explicit_request:
             r.texts.append(t("lang_switched", tl_explicit))
@@ -314,13 +330,19 @@ class Conversation:
         if st == "auth_name":
             from app.core.nlu_rules import parse
             q = parse(text or "")
-            if q.intent in PERSONAL and len((text or "").split()) > 3:
+            long_utt = len((text or "").split()) > 3
+            if q.intent in PERSONAL and long_utt:
                 # a new request, not a name: remember it and ask for the name again (no failed attempt counted)
                 self.goal = q
-                r.texts.append(t("auth_ask_name", lang))
+                r.texts.append(t("auth_name_again", lang))
+                return r
+            if q.intent == "kb_question" and long_utt:
+                # a general question in the middle of verification: answer it, then ask for the name again
+                await self._kb(text, q, lang, r, keep_stage=True)
+                r.texts.append(t("auth_name_again", lang))
                 return r
             name = extract_name(text or "")
-            if not name:
+            if not name or raw_digits:
                 r.texts.append(t("auth_ask_name", lang))
                 return r
             res = await asyncio.to_thread(self.policy.submit_name, name)
@@ -329,7 +351,7 @@ class Conversation:
                 r.texts.append(t("auth_ask_last4", lang))
                 r.expect = "keypad_last4"
                 return r
-            return self._auth_fail(r, lang, "auth_retry", None, again="auth_ask_name")
+            return self._auth_fail(r, lang, "auth_name_retry", None)
         if st == "auth_last4":
             if len(raw_digits) != 4:
                 r.texts.append(t("auth_ask_last4", lang))
@@ -687,6 +709,13 @@ class Conversation:
         elif a == "counts":
             r.texts.append(t("loan_counts", lang, paid=l["emis_paid"], left=l["emis_left"]))
             r.texts.append(emi_line)
+        elif a == "details":
+            said = self.ctx.get("loan_said", set())
+            if "outstanding" not in said:
+                r.texts.append(t("loan_outstanding", lang, amount=inr(l["outstanding"])))
+            r.texts.append(emi_line)
+            if "counts" not in said:
+                r.texts.append(t("loan_counts", lang, paid=l["emis_paid"], left=l["emis_left"]))
         elif a in ("status", "charges"):
             r.texts.append(emi_line)
             r.texts.append(t("loan_status_unknown", lang))
@@ -700,6 +729,7 @@ class Conversation:
             r.texts.append(t("emi_increase_unknown", lang, emi=inr(l["emi"])))
             self._offer_transfer(r, "loans", "emi_change_history")
             return
+        self.ctx.setdefault("loan_said", set()).add(a)
         self.checked.append(f"loan {a}")
         self.outcomes.append("answered")
 
@@ -733,10 +763,15 @@ class Conversation:
             return
         elif a == "variant":
             r.texts.append(t("cc_variant", lang, variant=c["variant"]) if c["variant"] else t("cc_variant_unknown", lang))
+        elif a == "details":
+            said = self.ctx.get("cc_said", set())
+            if "outstanding" not in said:
+                r.texts.append(out_line)
+            r.texts += [t("cc_limit", lang, limit=inr(c["limit"]), available=inr(c["available"])), due_line]
         elif a == "fee":
             if c["variant"]:
-                ans = kb.cc_fee_tool("annual fee " + c["variant"], lang, c["variant"])
-                r.texts.append(t("cc_variant", lang, variant=c["variant"]))
+                ans = kb.cc_fee_tool("annual fee " + c["variant"] + " card", lang, c["variant"])
+                r.texts.append(t("cc_your_card", lang, variant=c["variant"], last4=c["last4"]))
                 if ans:
                     r.texts.append(ans.text)
                     if ans.method == "not_found":
@@ -753,6 +788,7 @@ class Conversation:
                 r.texts.append(t("cc_limit", lang, limit=inr(c["limit"]), available=inr(c["available"])))
             self._offer_transfer(r, "cards", f"cc_{a}_not_in_data")
             return
+        self.ctx.setdefault("cc_said", set()).add(a)
         self.checked.append(f"credit card {a}")
         self.outcomes.append("answered")
 
@@ -1130,6 +1166,13 @@ class Conversation:
             if ans == "yes" and offer.get("goal"):
                 return await self._run_goal(offer["goal"], lang, r)
             return self._transfer(r, lang, offer.get("dept", "customer_care"), "backend_unavailable")
+        if kind == "more_info":
+            if ans == "yes":
+                r.texts += [offer["text"], t("anything_else", lang)]
+            else:
+                r.texts.append(t("anything_else", lang))
+            self.stage, self.offer = "offer", {"kind": "anything_else"}
+            return r
         if kind == "anything_else":
             if ans == "no":
                 return self._close(r, lang)
@@ -1139,6 +1182,39 @@ class Conversation:
         return r
 
     # ------------------------------------------------------------------ KB
+    @staticmethod
+    def _public_or_personal(nlu: NLUResult, text: str) -> NLUResult:
+        """Questions that sound personal but are about a product in general go to the KB:
+        'annual charges of the Zenith Plus credit card' (a card the caller may not hold),
+        'balance to maintain for higher returns in my savings account' (an interest-slab question)."""
+        n = norm(text)
+        a = nlu.entities.get("aspect")
+        if nlu.intent == "cc_info" and a == "fee":
+            prod = kb.snap_product(text)
+            if prod and prod not in kb.SAVINGS_VARIANTS and not re.search(r"\bmy\b|मेरे|मेरा|मेरी|\bmera\b|\bmeri\b", n):
+                return NLUResult("kb_question", nlu.confidence, {}, source=nlu.source, kb_query=text)
+        if nlu.intent == "account_info" and a == "min_balance" and re.search(r"return|interest|ब्याज|\brate\b|रिटर्न|इंटरेस्ट", n):
+            return NLUResult("kb_question", nlu.confidence, {}, source=nlu.source, kb_query=text)
+        return nlu
+
+    @staticmethod
+    def _own_card_fee_question(text: str) -> bool:
+        """'What are the credit card annual charges?' with no card named: the caller means their own card."""
+        n = norm(text)
+        if not re.search(r"credit card|क्रेडिट कार्ड|card|कार्ड", n) or not re.search(r"fee|फीस|फ़ीस|charge|चार्ज|annual|एनुअल|joining", n):
+            return False
+        prod = kb.snap_product(text)
+        return prod is None or prod in kb.SAVINGS_VARIANTS
+
+    def _with_kb_context(self, text: str) -> str:
+        """Short follow-ups ("and how much interest will I get?") inherit the previous KB question's product."""
+        prev = self.ctx.get("last_kb_question")
+        n = norm(text)
+        topic_words = r"saving|सेविंग|account|अकाउंट|\bfd\b|एफडी|fixed|deposit|loan|लोन|card|कार्ड|insurance|बीमा|mutual|fund"
+        if prev and len(n.split()) <= 9 and not kb.snap_product(text) and not re.search(topic_words, n):
+            return prev + " " + text
+        return text
+
     async def _kb(self, text: str, nlu: NLUResult, lang: str, r: Reply, keep_stage: bool = False) -> Reply:
         own = {}
         if self.policy.auth.level >= 2:
@@ -1148,9 +1224,17 @@ class Conversation:
             except Exception:  # noqa: BLE001
                 pass
         ans = await kb.answer(self.llm, text, nlu.kb_query, lang, own)
-        audit.log(self.call_id, "kb_answer", {"question": text, "method": ans.method, "sources": ans.sources, "grounded": ans.grounded, **ans.detail})
+        audit.log(self.call_id, "kb_answer", {"question": text, "method": ans.method, "sources": ans.sources, "grounded": ans.grounded,
+                                              **{k: v for k, v in ans.detail.items() if k != "more_text"}})
         r.texts.append(ans.text)
         self.ctx["last_topic"] = "kb"
+        if ans.method != "not_found":
+            self.ctx["last_kb_question"] = text
+        if ans.detail.get("more_text") and not keep_stage:
+            # progressive disclosure: short answer first, the rest only if the caller wants it
+            self.outcomes.append("answered")
+            self.stage, self.offer = "offer", {"kind": "more_info", "text": ans.detail["more_text"]}
+            return r
         if ans.method == "not_found":
             self.unresolved = "kb_not_found"
             if not keep_stage:

@@ -82,6 +82,11 @@ T: dict[str, dict[str, str]] = {
         "en": "Thank you. For verification, please enter the last 4 digits of your debit card, credit card or any of your savings accounts on the keypad.",
         "hi": "धन्यवाद। वेरिफ़िकेशन के लिए, कृपया अपने डेबिट कार्ड, क्रेडिट कार्ड या किसी भी सेविंग्स अकाउंट के आख़िरी 4 अंक कीपैड पर डालिए।",
     },
+    "auth_name_retry": {
+        "en": "Sorry, that name doesn't match our records. Could you tell me your full name as registered with the bank?",
+        "hi": "माफ़ कीजिए, यह नाम हमारे रिकॉर्ड से मैच नहीं हो रहा। कृपया बैंक में रजिस्टर्ड अपना पूरा नाम बताइए।",
+    },
+    "auth_name_again": {"en": "And may I have your full name, please?", "hi": "और कृपया अपना पूरा नाम बताइए।"},
     "auth_retry": {
         "en": "Sorry, that doesn't match our records. Please try again.",
         "hi": "माफ़ कीजिए, यह हमारे रिकॉर्ड से मैच नहीं हो रहा। कृपया दोबारा कोशिश कीजिए।",
@@ -261,7 +266,9 @@ T: dict[str, dict[str, str]] = {
     },
     "cc_variant": {"en": "Your card is the {variant} credit card.", "hi": "आपका कार्ड {variant} क्रेडिट कार्ड है।"},
     "cc_variant_unknown": {"en": "My records don't show your card variant.", "hi": "मेरे रिकॉर्ड में आपके कार्ड का वैरिएंट नहीं है।"},
-    "cc_fee_known": {"en": "The {card} card's fee is {fee}.", "hi": "{card} कार्ड की फ़ीस {fee} है।"},
+    "cc_fee_known": {"en": "The annual fee for the {card} card is {fee}.", "hi": "{card} कार्ड की सालाना फ़ीस {fee} है।"},
+    "cc_fee_free": {"en": "The {card} card is {fee}.", "hi": "{card} कार्ड {fee} है।"},
+    "cc_your_card": {"en": "You have the {variant} credit card ending {last4}.", "hi": "आपके पास {variant} क्रेडिट कार्ड है, एंडिंग {last4}।"},
     "cc_fee_unknown": {
         "en": "I don't have the fee details for the {card} card in the information I have. The cards team can confirm it. Shall I connect you?",
         "hi": "{card} कार्ड की फ़ीस की जानकारी मेरे पास नहीं है। कार्ड्स टीम यह कन्फ़र्म कर सकती है। क्या मैं आपको कनेक्ट कर दूँ?",
@@ -397,6 +404,18 @@ T: dict[str, dict[str, str]] = {
         "en": "If you can go slightly longer, {label} earns {rate}.",
         "hi": "अगर आप थोड़ी लंबी अवधि ले सकें, तो {label} पर {rate} मिलता है।",
     },
+    "min_balance_known": {"en": "For the AU {variant} Savings Account, the average monthly balance requirement is {amount}.",
+                          "hi": "AU {variant} सेविंग्स अकाउंट में एवरेज मंथली बैलेंस {amount} रखना होता है।"},
+    "min_balance_nil": {"en": "The AU {variant} Savings Account has no minimum balance requirement.",
+                        "hi": "AU {variant} सेविंग्स अकाउंट में कोई मिनिमम बैलेंस नहीं रखना होता।"},
+    "savings_first": {"en": "Savings interest depends on your balance. For balances {first} a year.",
+                      "hi": "सेविंग्स अकाउंट पर ब्याज बैलेंस पर निर्भर करता है। {first} सालाना ब्याज मिलता है।"},
+    "savings_offer_higher": {"en": "Would you like the rates for higher balances?", "hi": "क्या मैं ज़्यादा बैलेंस वाले रेट भी बता दूँ?"},
+    "savings_slabs_rest": {"en": "Sure. {slabs}; and {last}.", "hi": "जी, {slabs}; और {last}।"},
+    "savings_highest": {"en": "To earn the highest savings rate of {rate} a year, you need to maintain a balance of {amount} or more. The higher rate applies to the balance above that slab.",
+                        "hi": "सबसे ज़्यादा {rate} सालाना ब्याज के लिए {amount} या उससे ज़्यादा बैलेंस रखना होता है। ज़्यादा रेट उस स्लैब से ऊपर के बैलेंस पर लगता है।"},
+    "savings_offer_other": {"en": "Shall I tell you the rates for the other balance slabs?", "hi": "क्या मैं बाकी बैलेंस स्लैब के रेट भी बता दूँ?"},
+    "savings_slabs_all": {"en": "Sure. For balances {slabs}; and {last}.", "hi": "जी, {slabs}; और {last}।"},
     "rates_as_of": {"en": "These rates are effective from 23 April 2026.", "hi": "ये रेट 23 अप्रैल 2026 से लागू हैं।"},
 
     # ---- escalation -----------------------------------------------------------------------------------

@@ -185,24 +185,58 @@ def _tenure_label(label: str, lang: str) -> str:
     return f"{n} {'साल' if unit.startswith('year') else 'महीने' if unit.startswith('month') else 'दिन'}"
 
 
+def _amt(v: int, lang: str) -> str:
+    if v >= 10_000_000:
+        n = v / 10_000_000
+        return f"{n:g} " + ("करोड़" if lang == "hi" else "crore")
+    n = v / 100_000
+    return f"{n:g} " + ("लाख" if lang == "hi" else "lakh")
+
+
+def _merged_slabs(slabs: list[dict]) -> list[dict]:
+    """Merge neighbouring slabs with the same rate ("below 1 lakh" + "1-3 lakh" at 2.5% -> "below 3 lakh")."""
+    out: list[dict] = []
+    for sl in slabs:
+        if out and out[-1]["rate_pa"] == sl["rate_pa"]:
+            out[-1] = {**out[-1], "to_inr": sl["to_inr"]}
+        else:
+            out.append(dict(sl))
+    return out
+
+
+def _slab_phrase(sl: dict, lang: str, first: bool) -> str:
+    lo, hi, rate = sl["from_inr"], sl["to_inr"], fmt_rate(sl["rate_pa"])
+    if lang == "hi":
+        span = f"{_amt(hi, lang)} से कम बैलेंस पर" if lo == 0 else f"{_amt(lo, lang)} से {_amt(hi, lang)} से कम तक"
+        return f"{span} {rate}"
+    span = f"below {_amt(hi, lang)}" if lo == 0 else f"from {_amt(lo, lang)} to below {_amt(hi, lang)}"
+    return f"{span}, it's {rate}" if first else f"{span}, {rate}"
+
+
 def savings_rate_tool(text: str, lang: str) -> KBAnswer | None:
+    """Savings interest, told the way an agent would: the first slab (or the answer to "how do I get
+    the highest rate"), then an offer to give the rest (detail["more_text"])."""
     t = norm(text)
     if not re.search(r"saving|सेविंग|बचत|account|अकाउंट", t) or not re.search(r"interest|ब्याज|rate|return|रिटर्न|इंटरेस्ट", t):
         return None
     if re.search(r"\bfd\b|fixed|एफडी|loan|लोन", t):
         return None
     _, rates, _, _ = _load()
-    slabs = rates["savings_interest_slabs"]["slabs"]
-    if lang == "hi":
-        parts = [f"{s['label'].replace('below', 'से कम').replace('to', 'से')}: {fmt_rate(s['rate_pa'])}" for s in slabs[:5]]
-        text_out = "सेविंग्स अकाउंट पर ब्याज बैलेंस के स्लैब पर निर्भर करता है: " + "; ".join(parts) + "। " + \
-            "सबसे ज़्यादा 6.5% के लिए 10 लाख या उससे ज़्यादा बैलेंस रखना होता है।"
-    else:
-        parts = [f"{s['label']}: {fmt_rate(s['rate_pa'])}" for s in slabs[:5]]
-        text_out = "Savings interest depends on your balance slab: " + "; ".join(parts) + \
-            ". To earn the higher 6.5% rate on the incremental amount, the balance needs to be 10 lakh or more."
     from app.core.templates import t as T
-    return KBAnswer(text_out + " " + T("rates_as_of", lang), ["rates-at-a-glance"], "tool", detail={"tool": "savings_slabs"})
+    slabs = _merged_slabs(rates["savings_interest_slabs"]["slabs"][:5])
+    top = slabs[-1]
+    highest = re.search(r"high|highest|maximum|max|better|more return|ज़्यादा|ज्यादा|सबसे|zyada|jyada|maintain|मेंटेन", t)
+    rest = [_slab_phrase(sl, lang, i == 0) for i, sl in enumerate(slabs)]
+    if highest:
+        head = T("savings_highest", lang, amount=_amt(top["from_inr"], lang), rate=fmt_rate(top["rate_pa"]))
+        more = T("savings_slabs_all", lang, slabs="; ".join(rest[:-1]), last=rest[-1])
+        offer = T("savings_offer_other", lang)
+    else:
+        head = T("savings_first", lang, first=rest[0])
+        more = T("savings_slabs_rest", lang, slabs="; ".join(rest[1:-1]), last=rest[-1])
+        offer = T("savings_offer_higher", lang)
+    return KBAnswer(head + " " + offer, ["rates-at-a-glance"], "tool",
+                    detail={"tool": "savings_slabs", "more_text": more + " " + T("rates_as_of", lang)})
 
 
 def min_balance_for(variant: str | None) -> str | None:
@@ -218,12 +252,36 @@ def min_balance_for(variant: str | None) -> str | None:
     return None
 
 
+SAVINGS_VARIANTS = ("Royale", "Platinum", "Value", "Digital", "Vikaas", "BSBDA", "Kisan", "Swadesh", "Senior Citizen", "Kids", "Women")
+
+
+def min_balance_tool(text: str, lang: str) -> KBAnswer | None:
+    """'What is the AMB requirement for the Royale savings account?' -> rates sheet, deterministic."""
+    t = norm(text)
+    if not re.search(r"\bamb\b|minimum balance|average monthly balance|average balance|maintain|मिनिमम बैलेंस|मेंटेन|एएमबी|न्यूनतम बैलेंस|एवरेज", t):
+        return None
+    if re.search(r"return|interest|ब्याज|\brate\b|रिटर्न|इंटरेस्ट", t):
+        return None   # "balance to maintain for higher returns" is an interest question
+    variant = snap_product(text)
+    if variant not in SAVINGS_VARIANTS:
+        return None
+    amount = min_balance_for(variant)
+    if not amount:
+        return None
+    from app.core.templates import t as T
+    if amount == "no minimum balance":
+        msg = T("min_balance_nil", lang, variant=variant)
+    else:
+        msg = T("min_balance_known", lang, variant=variant, amount=re.sub(r"\s*AMB\b", "", amount))
+    return KBAnswer(msg, ["rates-at-a-glance"], "tool", detail={"tool": "min_balance", "variant": variant})
+
+
 def cc_fee_tool(text: str, lang: str, own_variant: str | None = None) -> KBAnswer | None:
     t = norm(text)
     if not re.search(r"fee|फीस|charge|चार्ज|annual|एनुअल|joining", t):
         return None
     card = snap_product(text)
-    if card in ("Royale", "Platinum", "Value", "Digital", "Vikaas", "BSBDA", "Kisan", "Swadesh", "Senior Citizen", "Kids", "Women"):
+    if card in SAVINGS_VARIANTS:
         card = None   # account names, not cards
     if not card and own_variant and re.search(r"my card|this card|मेरे कार्ड|मेरा कार्ड|मेरे card|my credit card|was i charged|charged an annual", t):
         card = own_variant
@@ -233,11 +291,39 @@ def cc_fee_tool(text: str, lang: str, own_variant: str | None = None) -> KBAnswe
     from app.core.templates import t as T
     row = next((r for r in rates["credit_card_annual_fees"] if r["card"].lower() == card.lower()), None)
     if row:
-        return KBAnswer(T("cc_fee_known", lang, card=card, fee=row["fee"]), ["rates-at-a-glance"], "tool",
+        fee = re.sub(r"\s*annual( membership)? fee\s*$", "", row["fee"], flags=re.I).strip()
+        key = "cc_fee_free" if fee.lower().startswith("lifetime free") else "cc_fee_known"
+        return KBAnswer(T(key, lang, card=card, fee=fee), ["rates-at-a-glance"], "tool",
                         detail={"tool": "cc_fee", "card": card})
     if card in rates.get("credit_card_not_listed", []) or card in ("Laksya", "Ananta"):
         return KBAnswer(T("cc_fee_unknown", lang, card=card), [], "not_found", detail={"tool": "cc_fee", "card": card, "offer_transfer": "cards"})
     return None
+
+
+LOAN_NAMES_HI = {"Housing Loan / Loan Against Property": "होम लोन और लोन अगेंस्ट प्रॉपर्टी", "Personal Loan": "पर्सनल लोन",
+                 "Consumer Durable Loan": "कंज़्यूमर ड्यूरेबल लोन", "Two Wheeler Loan (new and used)": "टू-व्हीलर लोन (नई और पुरानी)",
+                 "Car Loan (new)": "नई कार के लोन", "Car Loan (used)": "पुरानी कार के लोन", "Educational Loan": "एजुकेशन लोन",
+                 "Three Wheeler (new)": "नए थ्री-व्हीलर के लोन", "Three Wheeler (used)": "पुराने थ्री-व्हीलर के लोन"}
+LOAN_NAMES_EN = {"Car Loan (new)": "a new car loan", "Car Loan (used)": "a used car loan", "Personal Loan": "a personal loan",
+                 "Housing Loan / Loan Against Property": "a home loan or loan against property", "Educational Loan": "an education loan",
+                 "Two Wheeler Loan (new and used)": "a two-wheeler loan, new or used", "Consumer Durable Loan": "a consumer durable loan",
+                 "Three Wheeler (new)": "a new three-wheeler", "Three Wheeler (used)": "a used three-wheeler"}
+
+
+def _loan_row_spoken(r: dict, lang: str) -> str:
+    """'Car Loan (new) / up to 17% / up to 2% of loan amount' as a spoken sentence."""
+    rate = re.sub(r"\s*p\.a\.", "", r["rate"]).strip()
+    proc = r["processing"].strip()
+    if lang == "hi":
+        name = LOAN_NAMES_HI.get(r["product"], r["product"])
+        rate_hi = re.sub(r"^up to (.+)$", r"\1 तक", rate)
+        proc_hi = re.sub(r"up to (\S+) of loan amount", r"लोन अमाउंट का \1 तक", proc)
+        proc_hi = re.sub(r"^up to (\S+)$", r"\1 तक", proc_hi).replace(", minimum", ", कम से कम").replace("as applicable", "नियमों के अनुसार")
+        return f"{name} पर ब्याज दर {rate_hi} सालाना है, और प्रोसेसिंग फीस {proc_hi}"
+    name = LOAN_NAMES_EN.get(r["product"], r["product"])
+    proc_en = proc.replace("of loan amount", "of the loan amount")
+    return f"For {name}, interest goes {rate} a year, with a processing fee of {proc_en}" if rate.startswith("up to") \
+        else f"For {name}, interest is {rate} a year, with a processing fee of {proc_en}"
 
 
 def loan_rate_tool(text: str, lang: str) -> KBAnswer | None:
@@ -260,17 +346,14 @@ def loan_rate_tool(text: str, lang: str) -> KBAnswer | None:
         rows = [r for r in rates["loans"] if r["product"].startswith("Car Loan")]
     if not rows:
         return None
-    if lang == "hi":
-        body = "; ".join(f"{r['product']}: ब्याज {r['rate'].replace('up to', 'अधिकतम')}, प्रोसेसिंग फीस {r['processing'].replace('up to', 'अधिकतम')}" for r in rows)
-    else:
-        body = "; ".join(f"{r['product']}: interest {r['rate']}, processing fee {r['processing']}" for r in rows)
+    body = ("। " if lang == "hi" else ". ").join(_loan_row_spoken(r, lang) for r in rows)
     extra = ""
     if want == "Car Loan (new)":
         extra = " Is it for a new or a used car?" if lang != "hi" else " आपको नई गाड़ी के लिए लोन चाहिए या पुरानी के लिए?"
     if re.search(r"document|डॉक्यूमेंट|कागज", t):
         extra += (" The exact document list isn't in my information; when you apply on the AU 0101 app you're asked to upload the required documents."
                   if lang != "hi" else " डॉक्यूमेंट्स की पूरी लिस्ट मेरी जानकारी में नहीं है; AU 0101 ऐप पर अप्लाई करते समय ज़रूरी डॉक्यूमेंट्स अपलोड करने होते हैं।")
-    return KBAnswer(body + ". " + T("profile_dependent", lang) + extra, ["rates-at-a-glance", "AU Personal Loan > Application Process"], "tool",
+    return KBAnswer(body + ("। " if lang == "hi" else ". ") + T("profile_dependent", lang) + extra, ["rates-at-a-glance", "AU Personal Loan > Application Process"], "tool",
                     detail={"tool": "loan_rate", "product": want})
 
 
@@ -386,7 +469,7 @@ def _rates_text_for(query: str) -> str:
 
 async def answer(llm: BaseLLM, question: str, kb_query: str | None, lang: str, own: dict[str, Any] | None = None) -> KBAnswer:
     own = own or {}
-    for tool in (lambda: cc_fee_tool(question, lang, own.get("cc_variant")), lambda: needs_tool(question, lang),
+    for tool in (lambda: cc_fee_tool(question, lang, own.get("cc_variant")), lambda: min_balance_tool(question, lang), lambda: needs_tool(question, lang),
                  lambda: loan_rate_tool(question, lang), lambda: fd_rate_tool(question, lang), lambda: savings_rate_tool(question, lang)):
         res = tool()
         if res:

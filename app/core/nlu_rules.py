@@ -157,7 +157,11 @@ def name_matches(spoken: str, registered: str) -> bool:
     # accept the full registered name appearing with extra words, or first+last in any order
     toks_a, toks_b = set(a.split()), b.split()
     hits = sum(1 for tb in toks_b if any(SequenceMatcher(None, tb, ta).ratio() >= 0.8 for ta in toks_a))
-    return hits == len(toks_b)
+    if hits == len(toks_b):
+        return True
+    # first name only ("Yes ma'am, Amit"), as callers often answer: one spoken token, close to the
+    # registered first name. Safe because the name is only the level-1 factor.
+    return len(toks_a) == 1 and len(toks_b[0]) >= 3 and SequenceMatcher(None, next(iter(toks_a)), toks_b[0]).ratio() >= 0.85
 
 
 # ---------------------------------------------------------------------------
@@ -439,7 +443,8 @@ def _parse_clause(t: str, ctx: dict[str, Any]) -> NLUResult:
     pronoun = _has(t, r"\bit\b", r"\bthat\b", r"\bthis one\b", r"उससे|उसकी|उसका|उसे|इससे|इसकी|इसका|इसे|(^|\s)वह(\s|$)|(^|\s)वो(\s|$)|(^|\s)यह(\s|$)",
                    r"\busse\b|\buski\b|\buska\b|\bisse\b|\biski\b")
     explicit_topic = _has(t, *FD, *LOAN, *CC, *DC, r"\baccount\b", r"अकाउंट", r"\bcard\b", r"कार्ड", *TXN)
-    if last_topic in ("fd", "loan", "cc", "debit") and ((pronoun and not explicit_topic) or ctx.get("force_topic")) and not _has(t, *BLOCK):
+    details = _has(t, *DETAILS)
+    if last_topic in ("fd", "loan", "cc", "debit") and (((pronoun or details) and not explicit_topic) or ctx.get("force_topic")) and not _has(t, *BLOCK):
         mapping = {"fd": ("fd_info", {"aspect": _fd_aspect(t)}), "loan": ("loan_info", {"aspect": _loan_aspect(t)}),
                    "cc": ("cc_info", {"aspect": _cc_aspect(t)}), "debit": ("debit_card_info", {"aspect": _dc_aspect(t)})}
         i, e = mapping[last_topic]
@@ -558,6 +563,10 @@ def _acct_selector(t: str) -> dict[str, Any]:
     return {}
 
 
+DETAILS = [r"other details|more details|details also|all (the )?details|full details|complete details|rest of the details",
+           r"\b(aur|baaki|baki|puri|poori) (details|detail|jankari|jaankari)\b", r"और डिटेल|बाकी डिटेल|पूरी डिटेल|बाकी जानकारी|और जानकारी|पूरी जानकारी"]
+
+
 def _fd_aspect(t: str) -> str:
     if _has(t, r"break|तोड़|tod|premature|close (it )?early|बंद कर|closure|withdraw early"):
         return "premature"
@@ -575,6 +584,8 @@ def _fd_aspect(t: str) -> str:
 
 
 def _loan_aspect(t: str) -> str:
+    if _has(t, *DETAILS):
+        return "details"
     if _has(t, r"foreclos|repay (my |the )?loan early|close the loan|close my loan|बंद कर|बंद करना|jaldi band|closure amount|amount required to close|bandh|loan बंद"):
         return "foreclosure"
     if _has(t, r"bounce|late.?payment|penalty|बाउंस|लेट|charge"):
@@ -593,13 +604,15 @@ def _loan_aspect(t: str) -> str:
 
 
 def _cc_aspect(t: str) -> str:
+    if _has(t, *DETAILS):
+        return "details"
     if _has(t, r"minimum (amount )?due", r"total amount due", r"मिनिमम due", r"minimum due"):
         return "full_due"
     if _has(t, r"lounge", r"लाउंज"):
         return "lounge"
     if _has(t, r"international|abroad|विदेश|इंटरनेशनल"):
         return "international"
-    if _has(t, r"annual fee|एनुअल|fee|फीस|charged"):
+    if _has(t, r"annual fee|annual charge|joining|एनुअल|fee|फीस|charged|\bcharges\b|चार्ज"):
         return "fee"
     if _has(t, r"made a payment|paid yesterday|payment kiya|payment किया|पेमेंट किया|not changed|कम नहीं"):
         return "payment_posting"

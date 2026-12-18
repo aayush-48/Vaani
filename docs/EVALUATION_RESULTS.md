@@ -1,6 +1,6 @@
 # Evaluation results
 
-Generated: 2026-12-18 01:53  
+Generated: 2026-12-18 14:31  
 LLM provider: **none (rules only)** (model `-`); STT/TTS are not exercised in this text-level run.  
 Benchmark customer: Kunjesh Mishra (simulated data). Simulated bank date: 2026-12-31.
 
@@ -12,7 +12,7 @@ Benchmark customer: Kunjesh Mishra (simulated data). Simulated bank date: 2026-1
 | Correct behaviour (answer / clarify / act / unavailable / transfer) | 100.0% | 100.0% | 100.0% |
 | Replied in caller's language | 100.0% | 100.0% | 100.0% |
 
-Cases: 158. Agent processing time per turn (excludes STT/TTS): p50 5 ms, p95 15 ms.
+Cases: 158. Agent processing time per turn (excludes STT/TTS): p50 67 ms, p95 157 ms.
 
 ### By journey
 

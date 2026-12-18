@@ -5,75 +5,141 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vaani – inbound voice agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" fill="currentColor"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12z" fill="currentColor"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M19 12h-2a5 5 0 0 1-.4 2l1.5 1.5A6.9 6.9 0 0 0 19 12zm-4-.2V6a3 3 0 0 0-5.9-.8zM4.3 3 3 4.3l6 6V12a3 3 0 0 0 4.5 2.6l1.6 1.6A5 5 0 0 1 7 12H5a7 7 0 0 0 6 6.9V21h2v-2.1a6.9 6.9 0 0 0 3.5-1.4l3.2 3.2 1.3-1.3z" fill="currentColor"/></symbol>
+  <symbol id="i-keypad" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="18" cy="5" r="1.8"/><circle cx="6" cy="11" r="1.8"/><circle cx="12" cy="11" r="1.8"/><circle cx="18" cy="11" r="1.8"/><circle cx="6" cy="17" r="1.8"/><circle cx="12" cy="17" r="1.8"/><circle cx="18" cy="17" r="1.8"/><circle cx="12" cy="22" r="1.5"/></g></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5v6.6L15 12 3 13.9z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m9.5 16.2-4-4L4 13.7l5.5 5.5L20.5 8.2 19 6.7z" fill="currentColor"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2" y="9" width="2.4" height="6" rx="1.2"/><rect x="6.4" y="5" width="2.4" height="14" rx="1.2"/><rect x="10.8" y="2" width="2.4" height="20" rx="1.2"/><rect x="15.2" y="6" width="2.4" height="12" rx="1.2"/><rect x="19.6" y="9.5" width="2.4" height="5" rx="1.2"/></g></symbol>
+</svg>
+
 <header class="topbar">
-  <h1>Vaani</h1>
-  <span class="sub">Multilingual inbound voice agent · AU Small Finance Bank prototype</span>
+  <a class="brand" href="/" aria-label="Vaani home">
+    <span class="logo"><svg><use href="#i-wave"/></svg></span>
+    <span class="brand-text"><b>Vaani</b><small>Multilingual voice agent · AU Small Finance Bank prototype</small></span>
+  </a>
+  <nav class="tabs" aria-label="Pages"><a href="/" class="on" aria-current="page">Call</a><a href="/agent">Agent desk</a><a href="/dashboard">Reports</a></nav>
   <span class="sim-tag" title="All customer data and bank actions are simulated">Simulated bank data</span>
-  <nav><a href="/">Call</a><a href="/agent">Agent desk</a><a href="/dashboard">Reports</a></nav>
 </header>
 
 <main class="layout">
-  <!-- caller phone -->
-  <section class="panel phone" aria-label="Caller phone">
-    <h2>Caller phone</h2>
-    <label for="ani">Call from</label>
-    <select id="ani"></select>
-    <label for="mode">Input</label>
-    <select id="mode">
-      <option value="voice">Speak (microphone)</option>
-      <option value="text">Type only</option>
-    </select>
-    <button id="callbtn" class="callbtn">Start call</button>
-    <div class="callstate" id="callstate"><span class="mic" id="mic"></span>Not connected</div>
+  <!-- ============ caller phone ============ -->
+  <section class="phone" aria-label="Caller phone">
+    <div class="device">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="sms" id="sms" role="status" aria-live="polite"></div>
 
-    <h3>Keypad</h3>
-    <div class="keypad" id="keypad"></div>
-    <div class="keyrow">
-      <input id="keys" type="text" inputmode="numeric" autocomplete="off" aria-label="Keypad digits" readonly>
-      <button id="sendkeys">Send</button>
+      <!-- before the call: pick who is calling -->
+      <div class="screen-pre" id="pre">
+        <p class="eyebrow">Step 1 · Choose who is calling</p>
+        <div class="contacts" id="contacts" role="radiogroup" aria-label="Caller"></div>
+        <p class="eyebrow">Step 2 · How will you talk?</p>
+        <div class="seg" role="radiogroup" aria-label="Input mode">
+          <button class="on" data-mode="voice" role="radio" aria-checked="true"><svg><use href="#i-mic"/></svg>Speak</button>
+          <button data-mode="text" role="radio" aria-checked="false"><svg><use href="#i-keypad"/></svg>Type</button>
+        </div>
+      </div>
+
+      <!-- during the call -->
+      <div class="screen-live" id="live" hidden>
+        <p class="calling-to">AU Small Finance Bank</p>
+        <p class="timer" id="timer">00:00</p>
+        <div class="orb" id="orb" data-state="idle" aria-hidden="true">
+          <span class="ring r1"></span><span class="ring r2"></span>
+          <span class="core"><svg><use href="#i-wave"/></svg></span>
+        </div>
+        <p class="state" id="callstate" aria-live="polite">Connecting…</p>
+        <p class="expect" id="expect" aria-live="polite"></p>
+        <div class="keypad-wrap" id="kpwrap">
+          <div class="keydisplay"><input id="keys" type="text" inputmode="numeric" autocomplete="off" aria-label="Keypad digits" readonly placeholder="Keypad"><button id="sendkeys" class="iconbtn dark" aria-label="Send digits"><svg><use href="#i-send"/></svg></button></div>
+          <div class="keypad" id="keypad"></div>
+        </div>
+        <div class="call-tools">
+          <button class="tool" id="mutebtn" aria-pressed="false"><svg><use href="#i-mic"/></svg><span>Mute</span></button>
+          <button class="tool" id="kpbtn" aria-pressed="false"><svg><use href="#i-keypad"/></svg><span>Keypad</span></button>
+        </div>
+      </div>
+
+      <button id="callbtn" class="callbtn" aria-label="Start call"><svg><use href="#i-phone"/></svg><span>Start call</span></button>
     </div>
-    <div class="expect" id="expect"></div>
-
-    <div class="sms" id="sms" role="status" aria-live="polite"></div>
-
-    <div class="typed">
-      <input id="typed" type="text" placeholder="Or type what the caller says" aria-label="Type a caller message">
-      <button id="sendtyped">Say</button>
-    </div>
+    <form class="typed" id="typedform" autocomplete="off">
+      <input id="typed" type="text" placeholder="Type what the caller says…" aria-label="Type a caller message" disabled>
+      <button id="sendtyped" class="iconbtn" aria-label="Send message" disabled><svg><use href="#i-send"/></svg></button>
+    </form>
   </section>
 
-  <!-- conversation -->
-  <section class="panel convo" aria-label="Conversation">
-    <h2>Conversation</h2>
-    <div class="legend"><span><i style="background:var(--teal)"></i>English turn</span><span><i style="background:var(--saffron)"></i>Hindi turn</span><span><i style="background:linear-gradient(var(--saffron) 50%,var(--teal) 50%)"></i>Hinglish turn</span></div>
-    <div class="ribbon" id="ribbon" aria-label="Language of each caller turn"></div>
+  <!-- ============ conversation ============ -->
+  <section class="card convo" aria-label="Conversation">
+    <div class="convo-head">
+      <div>
+        <h2>Conversation</h2>
+        <div class="legend"><span><i class="en"></i>English</span><span><i class="hi"></i>Hindi</span><span><i class="hinglish"></i>Hinglish</span></div>
+      </div>
+      <div class="ribbon" id="ribbon" aria-label="Language of each caller turn"></div>
+    </div>
     <div class="msgs" id="msgs" aria-live="polite">
-      <p class="empty" id="empty">Pick a caller number and start the call. Speak in English, Hindi or a mix: Vaani follows your language turn by turn.</p>
+      <div class="empty" id="empty">
+        <div class="empty-art"><svg><use href="#i-wave"/></svg></div>
+        <h3>Talk to Vaani like you'd talk to a bank agent</h3>
+        <p>Pick a caller, press <b>Start call</b>, then speak in English, Hindi or a mix. Vaani follows your language turn by turn.</p>
+        <ol class="howto">
+          <li><span><b>Ask anything</b> about rates, fees or products: no verification needed.</span></li>
+          <li><span><b>Ask about your money</b> and Vaani verifies you: your name, then the last 4 digits on the keypad.</span></li>
+          <li><span><b>Card actions</b> need a one-time password from the simulated SMS and a clear "yes".</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="suggest" id="suggest" hidden>
+      <span class="suggest-l">Try saying</span>
+      <div class="chips" id="chips"></div>
     </div>
   </section>
 
-  <!-- control room -->
-  <aside class="panel room" aria-label="Control room">
-    <h2>Control room</h2>
-    <div class="row"><span>Call</span><b id="callid">–</b></div>
-    <div class="row"><span>Models</span><b id="providers">–</b></div>
-    <div class="row"><span>Reply language</span><b id="replylang">–</b></div>
-    <h3>Verification</h3>
-    <div class="steps" id="steps"><div>Anonymous</div><div>Identified</div><div>Verified</div><div>Step-up OTP</div></div>
-    <h3>Last turn latency</h3>
-    <div class="bars" id="bars"><p class="d" style="color:var(--muted);font-size:13px">Appears after the first spoken turn.</p></div>
-    <h3>Demo controls</h3>
-    <div class="toggles">
-      <label><input type="checkbox" id="f-down"> Bank systems unavailable</label>
-      <label><input type="checkbox" id="f-slow"> Slow bank responses (2.5 s)</label>
-      <button class="btn-quiet" id="reset">Reset card blocks and settings</button>
-    </div>
-    <h3>Decisions and system calls <a id="auditlink" href="#" style="font-weight:400;font-size:13px;display:none">Open audit trail</a></h3>
-    <div class="feed" id="feed"></div>
+  <!-- ============ control room ============ -->
+  <aside class="room" aria-label="Control room">
+    <section class="card">
+      <h2>Call</h2>
+      <dl class="facts">
+        <div><dt>Call ID</dt><dd id="callid">–</dd></div>
+        <div><dt>Reply language</dt><dd><span class="lang-chip" id="replylang">–</span></dd></div>
+        <div><dt>Models</dt><dd id="providers" class="small">–</dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Verification</h2>
+      <ol class="steps" id="steps">
+        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Anonymous</b><small>General questions only</small></li>
+        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Identified</b><small>Mobile number and name match</small></li>
+        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Verified</b><small>Last 4 digits: can share account details</small></li>
+        <li><span class="dot"><svg><use href="#i-check"/></svg></span><b>Step-up OTP</b><small>Can block or change cards</small></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Response time <span class="hint">last turn</span></h2>
+      <div class="bars" id="bars"><p class="muted small">Appears after your first spoken turn.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Live decisions</h2><a id="auditlink" href="#" target="_blank" hidden>Open audit trail ↗</a></div>
+      <div class="feed" id="feed"><p class="muted small">Every decision, verification step and bank call appears here as it happens.</p></div>
+    </section>
+
+    <details class="card demo">
+      <summary><h2>Demo controls</h2></summary>
+      <div class="toggles">
+        <label class="switch"><input type="checkbox" id="f-down"><span></span>Bank systems unavailable</label>
+        <label class="switch"><input type="checkbox" id="f-slow"><span></span>Slow bank responses (2.5 s)</label>
+        <button class="btn-quiet" id="reset">Reset card blocks and settings</button>
+      </div>
+    </details>
   </aside>
 </main>
 <script type="module" src="/static/app.js"></script>

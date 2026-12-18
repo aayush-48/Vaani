@@ -4,31 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vaani – reports</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="topbar">
-  <h1>Reports</h1>
-  <span class="sub">Where callers get stuck, and what Vaani couldn't resolve</span>
-  <nav><a href="/">Call</a><a href="/agent">Agent desk</a><a href="/dashboard">Reports</a></nav>
+  <a class="brand" href="/" aria-label="Vaani home">
+    <span class="logo"><svg viewBox="0 0 24 24"><g fill="currentColor"><rect x="2" y="9" width="2.4" height="6" rx="1.2"/><rect x="6.4" y="5" width="2.4" height="14" rx="1.2"/><rect x="10.8" y="2" width="2.4" height="20" rx="1.2"/><rect x="15.2" y="6" width="2.4" height="12" rx="1.2"/><rect x="19.6" y="9.5" width="2.4" height="5" rx="1.2"/></g></svg></span>
+    <span class="brand-text"><b>Vaani</b><small>Multilingual voice agent · AU Small Finance Bank prototype</small></span>
+  </a>
+  <nav class="tabs" aria-label="Pages"><a href="/">Call</a><a href="/agent">Agent desk</a><a href="/dashboard" class="on" aria-current="page">Reports</a></nav>
+  <span class="sim-tag" title="All customer data and bank actions are simulated">Simulated bank data</span>
 </header>
 <div class="wrap">
+  <div class="pagehead"><div><h1>Reports</h1><p>Where callers get stuck, and what Vaani couldn't resolve. Refreshes every 5 seconds.</p></div></div>
   <div class="kpis" id="kpis"></div>
   <div class="cols2">
-    <section class="panel"><h2>Unresolved needs</h2><div id="unres"></div><h3>Questions not in approved knowledge</h3><div id="kbnf"></div></section>
-    <section class="panel"><h2>Highest-friction calls</h2><div id="friction"></div></section>
-    <section class="panel"><h2>Requests by type</h2><div id="intents"></div></section>
-    <section class="panel"><h2>Transfers by team</h2><div id="esc"></div><h3>Languages heard</h3><div id="langs"></div></section>
+    <section class="card"><h2>Unresolved needs</h2><div id="unres"></div><h3>Questions not in approved knowledge</h3><div id="kbnf"></div></section>
+    <section class="card"><h2>Highest-friction calls</h2><div id="friction"></div></section>
+    <section class="card"><h2>Requests by type</h2><div id="intents"></div></section>
+    <section class="card"><h2>Transfers by team</h2><div id="esc"></div><h3>Languages heard</h3><div id="langs"></div></section>
   </div>
-  <section class="panel" style="margin-top:18px"><h2>Recent calls</h2><div id="calls"></div></section>
+  <section class="card" style="margin-top:20px"><h2>Recent calls</h2><div id="calls"></div></section>
 </div>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pct = (x) => (x == null ? "–" : Math.round(x * 100) + "%");
 function table(rows, head) {
-  if (!rows.length) return '<p class="empty" style="margin:8px 0">Nothing yet. Make a few calls to see data here.</p>';
+  if (!rows.length) return '<p class="muted small" style="margin:8px 0">Nothing yet. Make a few calls to see data here.</p>';
   return `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td class="${i && typeof c === "number" ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 async function load() {
