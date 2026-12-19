@@ -226,7 +226,7 @@ TXN_WORDS = [r"transaction", r"ट्रांजैक्श", r"ट्रा�
 
 FD = [r"\bfd\b", r"\bfds\b", r"fixed deposit", r"एफडी", r"\bएफ ?डी\b", r"term deposit", r"\bmatur", r"मैच्योर", r"मैच्योरिटी"]
 LOAN = [r"\bloan", r"लोन", r"\bemi", r"ईएमआई", r"foreclos", r"prepay", r"\bkist\b", r"किस्त"]
-CC = [r"credit card", r"क्रेडिट कार्ड", r"credit limit", r"क्रेडिट लिमिट", r"\bstatement\b", r"स्टेटमेंट", r"minimum (amount )?due", r"मिनिमम", r"lounge", r"लाउंज",
+CC = [r"credit card", r"क्रेडिट कार्ड", r"credit limit", r"क्रेडिट लिमिट", r"\bstatement\b", r"स्टेटमेंट", r"minimum (amount )?due", r"मिनिमम(?! बैलेंस| बैलेन्स)", r"lounge", r"लाउंज",
       r"annual fee", r"एनुअल फी", r"total amount due"]
 DC = [r"debit card", r"डेबिट कार्ड", r"atm card", r"online transaction", r"ऑनलाइन ट्रांजैक्शन", r"\bpos\b", r"contactless", r"declin", r"डिक्लाइन"]
 CARD = [r"\bcard\b", r"कार्ड"]
@@ -243,7 +243,9 @@ ACCT_INFO = [r"salary account", r"सैलरी अकाउंट", r"variant
 KB_HINT = [r"\brate\b", r"interest", r"ब्याज", r"इंटरेस्ट", r"\bfees?\b", r"फीस", r"charges?", r"चार्ज", r"eligib", r"documents?", r"डॉक्यूमेंट", r"suit",
            r"which (account|card|fd|loan)", r"कौन सा .*(सही|बेहतर|अच्छा)", r"\bbest\b", r"benefit", r"lounge", r"apply", r"options?", r"invest",
            r"senior citizen", r"सीनियर", r"zero balance", r"processing", r"tenure", r"insurance", r"mutual fund", r"locker", r"लॉकर", r"how (do|can) i open",
-           r"personal loan", r"home loan", r"car loan", r"vehicle loan", r"gold loan", r"पर्सनल लोन", r"होम लोन", r"amb\b", r"3-in-1", r"neft|imps|rtgs"]
+           r"personal loan", r"home loan", r"car loan", r"vehicle loan", r"gold loan", r"पर्सनल लोन", r"होम लोन", r"amb\b", r"3-in-1", r"neft|imps|rtgs",
+           r"who can (open|apply|get)", r"कौन (खोल|ले) सकता", r"\bkaun khol", r"what is (the |an? )?au\b", r"\bau (royale|platinum|value|digital|vikaas|kisan|swadesh|"
+           r"senior citizen|kids|women|bsbda|nri|aarambh|3-in-1|mutual|life|health)\b"]
 
 WHICH_CARD = [r"which card", r"किस (कार्ड|card)", r"kaunsa card", r"kaun sa card", r"कौन सा (कार्ड|card)", r"कौनसा (कार्ड|card)"]
 STRONG_KB = [r"\boptions?\b", r"ऑप्शन", r"\bsuit(s|able)?\b", r"सही रहेगा", r"बेहतर रहेगा", r"recommend", r"\binvest\b", r"\binvest ", r"flexib",
@@ -257,7 +259,7 @@ CORRECTION_SPLIT = re.compile(r"(?:\.|,|;)?\s*(?:sorry,? i meant|i mean|i meant|
 def _amount(t: str) -> int | None:
     m = re.search(r"(?:₹|rs\.?|inr|rupees?)\s*([\d,]+(?:\.\d+)?)\s*(lakh|lac|लाख|crore|करोड़|k)?", t)
     if not m:
-        m = re.search(r"([\d,]+(?:\.\d+)?)\s*(lakh|lac|लाख|crore|करोड़|k)?\s*(?:rupees?|rs\b|₹|रुपए|रुपये|का|के|की)", t)
+        m = re.search(r"([\d,]+(?:\.\d+)?)\s*(lakh|lac|लाख|crore|करोड़|k)?\s*(?:rupees?|rs\b|₹|रुपए|रुपये|रुपे|रूपए|रूपये|रुपया|का|के|की)", t)
     if not m:
         m = re.search(r"(?:around|about|approx\.?|लगभग|करीब|\bkarib|\blagbhag)\s*₹?\s*([\d,]+)\s*(lakh|लाख)?", t)
     if not m:
@@ -282,7 +284,13 @@ def _dates(t: str) -> dict[str, Any]:
         return {"since": today, "until": today, "date_label": "today"}
     if _has(t, r"last (7|seven) days", r"पिछले (7|सात) दिन", r"past week", r"\bpichle (7|saat) din"):
         return {"since": today - timedelta(days=7), "until": today, "date_label": "last 7 days"}
-    if _has(t, r"this week", r"इस हफ्ते", r"\bis hafte\b"):
+    if _has(t, r"last week", r"previous week", r"पिछले\s+\S*(फ्ते|फ्ता|फते|प्ते|सप्ताह)", r"\bpichhe?le (hafte|haftey|week)\b", r"\bpichle (hafte|haftey|week)\b"):
+        return {"since": today - timedelta(days=7), "until": today, "date_label": "last week"}
+    if _has(t, r"last month", r"previous month", r"पिछले (महीने|महिने|मंथ)", r"\bpichh?le (mahine|month)\b"):
+        first_this = today.replace(day=1)
+        last_prev = first_this - timedelta(days=1)
+        return {"since": last_prev.replace(day=1), "until": last_prev, "date_label": "last month"}
+    if _has(t, r"this week", r"इस\s+\S*(फ्ते|फ्ता|फते|प्ते|सप्ताह)", r"\bis hafte\b"):
         return {"since": today - timedelta(days=today.weekday()), "until": today, "date_label": "this week"}
     if _has(t, r"this month", r"इस महीने", r"\bis mahine\b"):
         return {"since": today.replace(day=1), "until": today, "date_label": "this month"}
@@ -293,6 +301,10 @@ def _last4(t: str) -> str | None:
     t2 = spoken_digits_to_text(t)
     m = re.findall(r"(?:ending(?: in| with)?|ends with|last (?:four|4) digits?|एंडिंग|पर खत्म|पे खत्म|वाला|wala|wale|वाले)\s*(\d{4})|(\d{4})\s*(?:पर खत्म|पे खत्म|वाला|वाली|wala|wali|वाले|wale|ending)", t2)
     vals = [a or b for a, b in m]
+    # "ending 4521. Sorry, I meant 4512" / "4521, नहीं 4512": the corrected number wins
+    fix = re.search(r"(sorry|i meant|i mean|\bmeant\b|actually|correction|नहीं|नही|matlab|मतलब|galti|गलती)\D{0,25}(\d{4})\b(?!\d)", t2)
+    if fix:
+        return fix.group(2)
     if not vals:
         vals = re.findall(r"(?<![\d,₹.])\b(\d{4})\b(?![\d,])", t2)
         vals = [v for v in vals if not (1900 < int(v) < 2100 and re.search(r"(year|साल|20\d\d)", t2))]
@@ -395,6 +407,10 @@ def parse(text: str, ctx: dict[str, Any] | None = None) -> NLUResult:
                 r_first.entities["corrected"] = True
                 return r_first
             r_last = _parse_clause(last, {**ctx, "last_topic": TOPIC_OF[r_first.intent], "force_topic": True})
+        if r_first.intent in ("card_block", "card_unblock") and _card_kind(last) and _card_kind(last) != r_first.entities.get("card_kind") \
+                and len(last.split()) <= 5 and r_last.intent not in ("card_block", "card_unblock", "card_controls"):
+            r_first.entities.update(card_kind=_card_kind(last), last4=None, corrected=True)
+            return r_first
         if r_last.intent != "unknown":
             if r_first.intent != "unknown" and _has(last, *FIRST_MARK) and (r_first.intent != r_last.intent or r_first.entities.get("aspect") != r_last.entities.get("aspect")):
                 r_last.deferred_intent, r_last.deferred_entities = r_first.intent, r_first.entities
@@ -412,7 +428,7 @@ IMPERATIVE = [r"कर दीजिए", r"कर दो", r"करो\b", r"\bk
               r"turn (on|off)", r"switch (on|off)", r"बंद कर", r"चालू कर", r"\bkeep\b", r"रहने दीजिए", r"\bi (only )?want\b", r"करने हैं", r"चाहिए"]
 SUMMARY_FIRST = [r"summary", r"सारांश", r"समरी", r"overview", r"all (the |of )?(my )?products", r"सारे प्रोडक्ट|जितने भी प्रोडक्ट|products", r"total deposits",
                  r"across (my )?savings", r"कुल मिलाकर", r"\bkul milakar\b", r"highest", r"सबसे ज्यादा", r"coming up", r"next (7|seven) days",
-                 r"अगले (7|सात) दिन", r"\binactive\b", r"forgotten", r"financial summary", r"total outstanding loans"]
+                 r"अगले (7|सात|साथ) दिन", r"\binactive\b", r"forgotten", r"financial summary", r"total outstanding loans"]
 
 
 def _parse_clause(t: str, ctx: dict[str, Any]) -> NLUResult:
@@ -442,13 +458,21 @@ def _parse_clause(t: str, ctx: dict[str, Any]) -> NLUResult:
     # ---- context follow-ups ("how much will I receive from it?") ------------------------
     pronoun = _has(t, r"\bit\b", r"\bthat\b", r"\bthis one\b", r"उससे|उसकी|उसका|उसे|इससे|इसकी|इसका|इसे|(^|\s)वह(\s|$)|(^|\s)वो(\s|$)|(^|\s)यह(\s|$)",
                    r"\busse\b|\buski\b|\buska\b|\bisse\b|\biski\b")
-    explicit_topic = _has(t, *FD, *LOAN, *CC, *DC, r"\baccount\b", r"अकाउंट", r"\bcard\b", r"कार्ड", *TXN)
+    explicit_topic = _has(t, *FD, *LOAN, *CC, *DC, r"\baccount\b", r"अकाउंट", r"\bcard\b", r"कार्ड", *TXN, *MONEY_MOVED,
+                          r"salary|सैलरी|refund|रिफंड|balance|बैलेंस")
     details = _has(t, *DETAILS)
-    if last_topic in ("fd", "loan", "cc", "debit") and (((pronoun or details) and not explicit_topic) or ctx.get("force_topic")) and not _has(t, *BLOCK):
+    # short follow-ups that only make sense within the last topic: "aur kitna baaki hai?", "next one kab hai?", "and when?"
+    followup = len(t.split()) <= 7 and _has(t, r"^(aur|and|what about|how about|also|next one|और)\b", r"^(kitna|kitni|kab|when|how much)\b",
+                                            r"\b(kab|baaki|baki|बाकी|कब|कितना|कितनी)\b", r"\bnext one\b")
+    # "minimum amount kitna hai?" right after a credit card answer is about that card, not a product question
+    followup = followup or (last_topic == "cc" and _has(t, r"\bminimum\b|मिनिमम|\bmin due\b") and len(t.split()) <= 10)
+    closing = _has(t, r"that'?s all|that is all|that'?s it|nothing (else|more)|bas itna|बस इतना|और कुछ नहीं", r"^(no|nope|nahi|nahin|नहीं)\b")
+    if last_topic in ("fd", "loan", "cc", "debit") and (((pronoun or details or followup) and not explicit_topic) or ctx.get("force_topic")) \
+            and not _has(t, *BLOCK) and not closing:
         mapping = {"fd": ("fd_info", {"aspect": _fd_aspect(t)}), "loan": ("loan_info", {"aspect": _loan_aspect(t)}),
                    "cc": ("cc_info", {"aspect": _cc_aspect(t)}), "debit": ("debit_card_info", {"aspect": _dc_aspect(t)})}
         i, e = mapping[last_topic]
-        return NLUResult(i, 0.75, e)
+        return NLUResult(i, 0.75, e, source="context")
 
     # ---- actions ------------------------------------------------------------------------
     if _has(t, *UNBLOCK):
@@ -482,11 +506,22 @@ def _parse_clause(t: str, ctx: dict[str, Any]) -> NLUResult:
         return NLUResult("txn_dispute", 0.85, e)
 
     # ---- relationship summary (before single-product topics: it mentions several) -------------
+    several_dues = sum(_has(t, p) for p in (r"\bemi\b|ईएमआई", r"card (payment|bill)|कार्ड (पेमेंट|बिल)|credit card", r"\bfd\b|एफडी|maturity|मैच्योरिटी")) >= 2
+    if several_dues and _has(t, r"आने वाल", r"\baane wal", r"upcoming", r"coming up", r"\bdue\b", r"next \d+ days", r"अगले"):
+        return NLUResult("relationship_summary", 0.85, {"aspect": _summary_aspect(t)})
     if _has(t, *SUMMARY_FIRST) and (possessive or _has(t, r"\bi\b|\bdo i\b")):
         return NLUResult("relationship_summary", 0.85, {"aspect": _summary_aspect(t)})
 
     # ---- generic product questions ---------------------------------------------------------
     generic_kb = strong_kb or (not possessive and _has(t, *KB_HINT))
+    # "What is the minimum balance for AU Royale savings account?" asks about a product, not the caller's own money:
+    # no verification needed. Only "my/मेरे account" without a product name stays a personal question.
+    names_product = _has(t, r"\b(royale|royal|platinum|value|digital|vikaas|vikas|bsbda|kisan|swadesh|senior citizen|kids|women)\b",
+                         r"रॉयल|प्लैटिनम|वैल्यू|डिजिटल|विकास|किसान|स्वदेश")
+    if _has(t, r"minimum balance|\bamb\b|average (monthly )?balance|मिनिमम बैलेंस|न्यूनतम बैलेंस|मिनिमम बैलेन्स") and not _has(t, *CC):
+        if names_product or not possessive:
+            return NLUResult("kb_question", 0.8, kb_query=t)
+        return NLUResult("account_info", 0.8, {"aspect": "min_balance", **_acct_selector(t)})   # "my account's minimum balance"
     if strong_kb and not (_has(t, *FD) and _has(t, r"break|तोड़|premature|closure")):
         return NLUResult("kb_question", 0.8, kb_query=t)
 
@@ -509,6 +544,13 @@ def _parse_clause(t: str, ctx: dict[str, Any]) -> NLUResult:
         if generic_kb and not possessive:
             return NLUResult("kb_question", 0.75, kb_query=t)
         return NLUResult("debit_card_info", 0.8, {"aspect": _dc_aspect(t), "unsupported": unsupported})
+    # money that moved ("kitne paise kate", "last salary kab aayi") is a transaction question, not a balance or account one
+    money_moved = _has(t, *MONEY_MOVED) or (_has(t, r"salary|सैलरी|refund|रिफंड") and _has(t, *WHEN_CAME))
+    if money_moved and not _has(t, r"\b(rate|fee|charges)\b", r"salary account|सैलरी अकाउंट|सैलरी वाला|salary wala|which account|कौन सा अकाउंट|किस अकाउंट"):
+        e = {**_txn_filters(t), **{k: v for k, v in _acct_selector(t).items() if k != "which" or v != "salary"}}
+        if e.get("keyword") == "Salary" and "since" not in e and "limit" not in e and _has(t, r"\blast\b|latest|आखिरी|आखरी|पिछली|\bkab\b|कब|when|date|तारीख|तारीक"):
+            e["limit"] = 1     # "last salary kab aayi": the latest salary credit, with its date
+        return NLUResult("transactions", 0.85, e)
     if _has(t, *ACCT_INFO) and possessive or _has(t, r"salary account|सैलरी अकाउंट", r"available balance"):
         return NLUResult("account_info", 0.8, {"aspect": _acct_aspect(t), "last4": last4, **_acct_selector(t)})
     if _has(t, *BALANCE) and _has(t, r"how much|कितना|कितने|\bleft\b|बचा|\bbacha\b|\bkitna\b|\bkitne\b|what is|बताइए|batao|tell me") and not _has(t, r"salary|refund|transaction|ट्रांजैक्श"):
@@ -545,8 +587,12 @@ def _parse_clause(t: str, ctx: dict[str, Any]) -> NLUResult:
     return NLUResult("unknown", 0.2)
 
 
+MONEY_MOVED = [r"कटे|कटा|कटी|\bkat(e|a|i)\b|debited|deducted|\bspent\b|खर्च|\bkharch", r"\bcredited\b|\bgot credited\b"]
+WHEN_CAME = [r"\bkab\b|कब|when|date|तारीख|तारीक|\blast\b|latest|आखिरी|आखरी|पिछली|\baayi\b|\baai\b|\baaya\b|आई|आया|came|\bcome\b|credit|kitni|kitna|कितनी|कितना|how much"]
+
+
 def _acct_selector(t: str) -> dict[str, Any]:
-    if _has(t, r"\bboth\b", r"\ball\b", r"दोनों", r"सभी", r"सब(का|की)", r"\bdono\b", r"\bsab\b", r"separately", r"अलग-अलग"):
+    if _has(t, r"\bboth\b", r"\ball\b", r"दोनों", r"सभी", r"सब(का|की)", r"\bdono(n|o)?(k\w*)?\b", r"\bsab\b", r"separately", r"अलग-अलग"):
         return {"which": "all"}
     if _has(t, r"salary", r"सैलरी"):
         return {"which": "salary"}
@@ -600,6 +646,8 @@ def _loan_aspect(t: str) -> str:
         return "counts"
     if _has(t, r"\bnext\b|\bdue\b|कब|अगली|\bkab\b|how much will be deducted|कितने रुपये|ड्यू"):
         return "emi"
+    if _has(t, r"\bemi\b|ईएमआई|इएमआई") and not _has(t, r"outstanding|बकाया|\bbaaki\b|\bbaki\b|बाकी|\bleft\b|remaining"):
+        return "emi"     # "mera loan ka EMI kitna hai"
     return "outstanding"
 
 
@@ -642,7 +690,7 @@ def _dc_aspect(t: str) -> str:
 
 
 def _summary_aspect(t: str) -> str:
-    if _has(t, r"coming up|next seven days|next 7 days|अगले सात|upcoming"):
+    if _has(t, r"coming up|next seven days|next \d+ days|अगले (सात|साथ|\d+)|upcoming|आने वाल|\baane wal"):
         return "upcoming"
     if _has(t, r"highest|सबसे ज्यादा"):
         return "highest"

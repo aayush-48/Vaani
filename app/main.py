@@ -79,6 +79,15 @@ async def _prewarm_tts() -> None:
     from app.voice.prewarm import CACHE_FILE, cache_tag, prewarm_items
     loaded = TTS.load_cache(CACHE_FILE, cache_tag(TTS.name)) if not TTS.client_side else 0
     t0 = time.perf_counter()
+    if not TTS.client_side and TTS.name != "none":
+        # run the model once per language: the first synthesis loads the phonemiser and is several times slower,
+        # and with every fixed phrase already in the cache that would otherwise land on a caller's first answer
+        for text, lang in (("Your balance is ready, thank you for waiting.", "en"), ("आपका बैलेंस तैयार है, धन्यवाद।", "hi")):
+            try:
+                a = await TTS.synth(text, lang)
+                log.info("TTS warm-up (%s): %d ms", lang, a.latency_ms)
+            except Exception as e:  # noqa: BLE001
+                log.warning("TTS warm-up failed (%s): %s", lang, e)
     n = await TTS.prewarm(prewarm_items())
     log.info("TTS cache warmed: %d clips loaded from the image, %d synthesised in %.1f s", loaded, n, time.perf_counter() - t0)
 

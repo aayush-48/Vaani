@@ -240,8 +240,14 @@ function showEvent(e) {
     case "auth_step": cls = p.result === "ok" ? "allow" : ""; detail = `${p.step}: ${p.result || ""}${p.level ? " → level " + p.level : ""}`; break;
     case "language_switch": cls = "lang"; detail = `Reply language → ${p.to === "hi" ? "Hindi" : "English"} (heard ${p.detected})`; break;
     case "kb_answer": cls = "kb"; detail = `${p.method}${p.sources?.length ? " · " + p.sources.join("; ") : ""}`; break;
-    case "security": case "error": cls = "deny"; detail = p.event || p.error || p.where || ""; break;
+    case "security": case "error": cls = "deny";
+      detail = p.event === "concurrent_call_same_number" ? "Another live call from this number (possible spoofed caller ID)" : (p.event || p.error || p.where || ""); break;
     case "escalation": cls = "lang"; detail = `${p.department} (${p.reason})`; break;
+    case "continuity":
+      if (p.found) { cls = "lang"; detail = `Open issue from ${p.from_call}: ${String(p.item_type).replaceAll("_", " ")} (last ${p.within_days} days)`; }
+      else if (p.closed) { cls = "allow"; detail = p.closed === "resolved" ? `Earlier issue settled in this call · won't be raised again` : `Caller moved on · earlier issue closed, won't be raised again`; }
+      else if (p.answer) { detail = `Caller: same issue (${p.answer}) · stays open for follow-up`; }
+      break;
     default: detail = Object.entries(p).filter(([k]) => k !== "text").map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(", ");
   }
   if (!$("feed").querySelector(".ev")) $("feed").innerHTML = "";

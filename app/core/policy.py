@@ -130,8 +130,8 @@ class Policy:
         if rec and self.auth.name_ok and len(digits) == 4 and digits in rec["last4_factors"]:
             if self.auth.ani_match:
                 self._grant(2)
-            audit.log(self.call_id, "auth_step", {"step": "last4", "result": "ok", "level": self.auth.level,
-                                                   "otp_required": not self.auth.ani_match})
+            audit.log(self.call_id, "auth_step", {"step": "last4", "result": "ok", "matched": rec.get("last4_kinds", {}).get(digits),
+                                                   "level": self.auth.level, "otp_required": not self.auth.ani_match})
             return "ok"
         self._fail("last4")
         audit.log(self.call_id, "auth_step", {"step": "last4", "result": "no_match"})

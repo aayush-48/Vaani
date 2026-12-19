@@ -1,7 +1,7 @@
 {
- "call_id": "CALL-20261218-015321-4298B7",
- "started_at": "2026-12-18T01:53:21.874",
- "ended_at": "2026-12-18T01:53:21.947",
+ "call_id": "CALL-20261219-163410-64C6E5",
+ "started_at": "2026-12-19T16:34:10.535",
+ "ended_at": "2026-12-19T16:34:12.101",
  "channel": "demo_script",
  "ani_masked": "XXXXXX0369",
  "cif": "CIF100001",
@@ -18,38 +18,38 @@
  "nlu_fallbacks": 0,
  "clarifications": 0,
  "errors": 0,
- "avg_turn_ms": 7,
- "p95_turn_ms": 5,
- "first_response_ms": 28,
+ "avg_turn_ms": 159,
+ "p95_turn_ms": 236,
+ "first_response_ms": 187,
  "csat": null,
  "summary": "Asked about: kb_question, cc_info, card_controls, transfer_request. Checked: credit card outstanding; set_debit_controls completed. Outcome: transferred",
  "unresolved_need": null,
  "events": [
   {
    "seq": 1,
-   "ts": "2026-12-18T01:53:21.875",
+   "ts": "2026-12-19T16:34:10.547",
    "type": "call_started",
    "payload": {
     "ani": "XXXXXX0369",
     "channel": "demo_script"
    },
    "prev_hash": "GENESIS",
-   "hash": "97152b93929b3be955ce4f869e4fa97f92824687ac4442a9255e12d9246d20af"
+   "hash": "98931f7996e22e83537ca00899216d097ec4f0a73ba263f7e5e3b26739d42f15"
   },
   {
    "seq": 2,
-   "ts": "2026-12-18T01:53:21.876",
+   "ts": "2026-12-19T16:34:10.564",
    "type": "agent_turn",
    "payload": {
     "lang": "en",
     "text": "Namaste! Welcome to AU Small Finance Bank. I'm Vaani, a virtual assistant. You can speak in English or Hindi. How may I help you today?"
    },
-   "prev_hash": "97152b93929b3be955ce4f869e4fa97f92824687ac4442a9255e12d9246d20af",
-   "hash": "c5237252625cf61d304cefe759f47e1c74c5a42b4f06f9a42e1b89bd17c842dd"
+   "prev_hash": "98931f7996e22e83537ca00899216d097ec4f0a73ba263f7e5e3b26739d42f15",
+   "hash": "eef43233f7d28a7ddbcdea9eb62914dafff36d8b4c243b744c1e37d896616e88"
   },
   {
    "seq": 3,
-   "ts": "2026-12-18T01:53:21.876",
+   "ts": "2026-12-19T16:34:10.580",
    "type": "caller_turn",
    "payload": {
     "detected_lang": "en",
@@ -58,12 +58,12 @@
     "stt": {},
     "text": "What is the FD rate for senior citizens for 3 years?"
    },
-   "prev_hash": "c5237252625cf61d304cefe759f47e1c74c5a42b4f06f9a42e1b89bd17c842dd",
-   "hash": "652c290e40c923b309304b63f25cec2ecda2078e9dfcacd46cc9e45ff2bd9ad2"
+   "prev_hash": "eef43233f7d28a7ddbcdea9eb62914dafff36d8b4c243b744c1e37d896616e88",
+   "hash": "f09b6139dc6bbe425d69e39733eda6c4a98e32f9b5b13281521b9fc3ca962a3e"
   },
   {
    "seq": 4,
-   "ts": "2026-12-18T01:53:21.888",
+   "ts": "2026-12-19T16:34:10.644",
    "type": "intent",
    "payload": {
     "confidence": 0.75,
@@ -73,12 +73,12 @@
     "rules_intent": "kb_question",
     "source": "rules"
    },
-   "prev_hash": "652c290e40c923b309304b63f25cec2ecda2078e9dfcacd46cc9e45ff2bd9ad2",
-   "hash": "cde09fbd44045ad024bafc6a1339fa93592b3e9ab7e1ecc6e2018cb346638784"
+   "prev_hash": "f09b6139dc6bbe425d69e39733eda6c4a98e32f9b5b13281521b9fc3ca962a3e",
+   "hash": "78d8f7e7c1454db71012695a70a21ce225b0f4dfd9e2fde644ed1680a33c8543"
   },
   {
    "seq": 5,
-   "ts": "2026-12-18T01:53:21.904",
+   "ts": "2026-12-19T16:34:10.752",
    "type": "kb_answer",
    "payload": {
     "bucket": "30 months 1 day to 36 months",
@@ -91,26 +91,26 @@
     ],
     "tool": "fd_rate"
    },
-   "prev_hash": "cde09fbd44045ad024bafc6a1339fa93592b3e9ab7e1ecc6e2018cb346638784",
-   "hash": "6f11cad874e51a693a3f7bcc8c61ac2a94593a5c63f54d1ff1ddb1bc6d4c35e4"
+   "prev_hash": "78d8f7e7c1454db71012695a70a21ce225b0f4dfd9e2fde644ed1680a33c8543",
+   "hash": "785132d577b920b41eced7d1e1b1a19cc74660771a7514c88209793321ebab16"
   },
   {
    "seq": 6,
-   "ts": "2026-12-18T01:53:21.905",
+   "ts": "2026-12-19T16:34:10.768",
    "type": "agent_turn",
    "payload": {
     "actions": [],
     "expect": null,
     "lang": "en",
-    "processing_ms": 28,
+    "processing_ms": 187,
     "text": "For 3 years, the FD rate is 7.75% per annum for senior citizens. These rates are effective from 23 April 2026."
    },
-   "prev_hash": "6f11cad874e51a693a3f7bcc8c61ac2a94593a5c63f54d1ff1ddb1bc6d4c35e4",
-   "hash": "eb9ebf4cced5d06ca9e998c43e73f4035aed50b5be336aabc852c4ba38f61571"
+   "prev_hash": "785132d577b920b41eced7d1e1b1a19cc74660771a7514c88209793321ebab16",
+   "hash": "7f5814ee162f5636a78e73056a63e30d39301237d938021af3842e6aced350ff"
   },
   {
    "seq": 7,
-   "ts": "2026-12-18T01:53:21.906",
+   "ts": "2026-12-19T16:34:10.784",
    "type": "caller_turn",
    "payload": {
     "detected_lang": "en",
@@ -119,12 +119,12 @@
     "stt": {},
     "text": "And what's my credit card outstanding?"
    },
-   "prev_hash": "eb9ebf4cced5d06ca9e998c43e73f4035aed50b5be336aabc852c4ba38f61571",
-   "hash": "b2ecd047cb9fdc6e44c9944d1597b9b297b170dfd666ef50261ca29c720f70ae"
+   "prev_hash": "7f5814ee162f5636a78e73056a63e30d39301237d938021af3842e6aced350ff",
+   "hash": "f6742c6b2fcbd6d6c4db91fdf29222da3859e30852998f8879390152e2cc2148"
   },
   {
    "seq": 8,
-   "ts": "2026-12-18T01:53:21.908",
+   "ts": "2026-12-19T16:34:10.803",
    "type": "intent",
    "payload": {
     "confidence": 0.85,
@@ -137,37 +137,37 @@
     "rules_intent": "cc_info",
     "source": "rules"
    },
-   "prev_hash": "b2ecd047cb9fdc6e44c9944d1597b9b297b170dfd666ef50261ca29c720f70ae",
-   "hash": "d5cba455ccff036fa17db0b157759e8df66d3956a8fad703c8aad587056b852e"
+   "prev_hash": "f6742c6b2fcbd6d6c4db91fdf29222da3859e30852998f8879390152e2cc2148",
+   "hash": "53eae86202d2061016a6ecf5958c203ce036a7c3b441e9dfffe50c7ffb8d88b2"
   },
   {
    "seq": 9,
-   "ts": "2026-12-18T01:53:21.911",
+   "ts": "2026-12-19T16:34:10.831",
    "type": "auth_step",
    "payload": {
     "matched": true,
     "step": "ani_lookup"
    },
-   "prev_hash": "d5cba455ccff036fa17db0b157759e8df66d3956a8fad703c8aad587056b852e",
-   "hash": "a3a9a58f316e3b9b65f2996ba74bf08392dad2465ee092b33198463f418a4999"
+   "prev_hash": "53eae86202d2061016a6ecf5958c203ce036a7c3b441e9dfffe50c7ffb8d88b2",
+   "hash": "5ab801024080a9843da9d0d8e32350b5e8644404183f86ddbf883df33d7751ee"
   },
   {
    "seq": 10,
-   "ts": "2026-12-18T01:53:21.912",
+   "ts": "2026-12-19T16:34:10.847",
    "type": "agent_turn",
    "payload": {
     "actions": [],
     "expect": null,
     "lang": "en",
-    "processing_ms": 5,
+    "processing_ms": 63,
     "text": "Just so you know, this call is recorded for quality and training purposes. I can help with that. First, I need to verify your identity. I can see you're calling from your registered mobile number ending 0369. May I have your full name, please?"
    },
-   "prev_hash": "a3a9a58f316e3b9b65f2996ba74bf08392dad2465ee092b33198463f418a4999",
-   "hash": "34f93914dac53f17feb5d31a7d3ba6e32ec277c2d378b846e48f24604dd29b3d"
+   "prev_hash": "5ab801024080a9843da9d0d8e32350b5e8644404183f86ddbf883df33d7751ee",
+   "hash": "636c2807c927ad567e6a55eab37d7f8ac3962c766f44fd5b875969fc0e72113b"
   },
   {
    "seq": 11,
-   "ts": "2026-12-18T01:53:21.912",
+   "ts": "2026-12-19T16:34:10.863",
    "type": "caller_turn",
    "payload": {
     "detected_lang": "en",
@@ -176,38 +176,38 @@
     "stt": {},
     "text": "Anjali Sharma"
    },
-   "prev_hash": "34f93914dac53f17feb5d31a7d3ba6e32ec277c2d378b846e48f24604dd29b3d",
-   "hash": "d782138469f61b2353d6d0e4848fe57104fe7667591780d8ba19457d9ecabeba"
+   "prev_hash": "636c2807c927ad567e6a55eab37d7f8ac3962c766f44fd5b875969fc0e72113b",
+   "hash": "29270e2b7ac673084fc416d93550f0caddd4d6b41c7cb14db049953cfb097ae8"
   },
   {
    "seq": 12,
-   "ts": "2026-12-18T01:53:21.917",
+   "ts": "2026-12-19T16:34:10.890",
    "type": "auth_step",
    "payload": {
     "level": 1,
     "result": "ok",
     "step": "name"
    },
-   "prev_hash": "d782138469f61b2353d6d0e4848fe57104fe7667591780d8ba19457d9ecabeba",
-   "hash": "4495e1c5152d99846b0143d46693fce3ca2d59fef9aceddc122c2fcc9746e9f2"
+   "prev_hash": "29270e2b7ac673084fc416d93550f0caddd4d6b41c7cb14db049953cfb097ae8",
+   "hash": "03b0b5ea5108216ae5b84979dad23bd7d1de28c62401be136f386cf07c2d73cb"
   },
   {
    "seq": 13,
-   "ts": "2026-12-18T01:53:21.918",
+   "ts": "2026-12-19T16:34:10.905",
    "type": "agent_turn",
    "payload": {
     "actions": [],
     "expect": "keypad_last4",
     "lang": "en",
-    "processing_ms": 5,
+    "processing_ms": 42,
     "text": "Thank you. For verification, please enter the last 4 digits of your debit card, credit card or any of your savings accounts on the keypad."
    },
-   "prev_hash": "4495e1c5152d99846b0143d46693fce3ca2d59fef9aceddc122c2fcc9746e9f2",
-   "hash": "8defd45b9f5e5196a235e5702a2358412f44c4c67df5c1712fba350c26e37892"
+   "prev_hash": "03b0b5ea5108216ae5b84979dad23bd7d1de28c62401be136f386cf07c2d73cb",
+   "hash": "7cf579980d578cd0ce7f25439c1e84ed62642f014886d8fd66c8349722c742c8"
   },
   {
    "seq": 14,
-   "ts": "2026-12-18T01:53:21.919",
+   "ts": "2026-12-19T16:34:10.921",
    "type": "caller_turn",
    "payload": {
     "detected_lang": null,
@@ -216,12 +216,12 @@
     "stt": {},
     "text": ""
    },
-   "prev_hash": "8defd45b9f5e5196a235e5702a2358412f44c4c67df5c1712fba350c26e37892",
-   "hash": "e4ba9615ddf6a625f9d5153674600837d56bbb6cc642b4b7d22ee00df4f043d0"
+   "prev_hash": "7cf579980d578cd0ce7f25439c1e84ed62642f014886d8fd66c8349722c742c8",
+   "hash": "63966809c07af91aca2758aff8d9192fe84b02407e20644cbd2258a756541907"
   },
   {
    "seq": 15,
-   "ts": "2026-12-18T01:53:21.921",
+   "ts": "2026-12-19T16:34:10.954",
    "type": "auth_step",
    "payload": {
     "level": 2,
@@ -229,12 +229,12 @@
     "result": "ok",
     "step": "last4"
    },
-   "prev_hash": "e4ba9615ddf6a625f9d5153674600837d56bbb6cc642b4b7d22ee00df4f043d0",
-   "hash": "41d94b30596e264ba7b746a5a7bfad314938a0652da7dd1aa768e51027eac2a4"
+   "prev_hash": "63966809c07af91aca2758aff8d9192fe84b02407e20644cbd2258a756541907",
+   "hash": "ef7a5a51fe83ea55e8ce1dc6de54330743184aa81ba409c2fc713433b7b35cd6"
   },
   {
    "seq": 16,
-   "ts": "2026-12-18T01:53:21.923",
+   "ts": "2026-12-19T16:34:10.979",
    "type": "policy_decision",
    "payload": {
     "allowed": true,
@@ -242,15 +242,15 @@
     "reason": "ok",
     "tool": "get_credit_card"
    },
-   "prev_hash": "41d94b30596e264ba7b746a5a7bfad314938a0652da7dd1aa768e51027eac2a4",
-   "hash": "314216f83369559d14ff0df805ade2d5185ff06be10025651a241a055e2533bc"
+   "prev_hash": "ef7a5a51fe83ea55e8ce1dc6de54330743184aa81ba409c2fc713433b7b35cd6",
+   "hash": "6d1517ca614c1af2d366635db354b014af096e5a8678ff26323e7e80408ae94b"
   },
   {
    "seq": 17,
-   "ts": "2026-12-18T01:53:21.924",
+   "ts": "2026-12-19T16:34:10.994",
    "type": "system_call",
    "payload": {
-    "latency_ms": 0,
+    "latency_ms": 1,
     "ok": true,
     "params": {},
     "result_summary": {
@@ -259,38 +259,38 @@
     "simulated": true,
     "tool": "get_credit_card"
    },
-   "prev_hash": "314216f83369559d14ff0df805ade2d5185ff06be10025651a241a055e2533bc",
-   "hash": "bce653b20fb707780fb30748dad96684cb782ba3407715f22b9ba576751915c2"
+   "prev_hash": "6d1517ca614c1af2d366635db354b014af096e5a8678ff26323e7e80408ae94b",
+   "hash": "b467dbefc317b99413c4fcbd8cf3ce6f30c4522281f779da6a5811098091deb5"
   },
   {
    "seq": 18,
-   "ts": "2026-12-18T01:53:21.924",
+   "ts": "2026-12-19T16:34:11.012",
    "type": "agent_turn",
    "payload": {
     "actions": [],
     "expect": null,
     "lang": "en",
-    "processing_ms": 5,
+    "processing_ms": 90,
     "text": "Thank you, Anjali, you're verified. Your credit card ending 0106 has an outstanding of ₹1,10,785. Is there anything else I can help you with?"
    },
-   "prev_hash": "bce653b20fb707780fb30748dad96684cb782ba3407715f22b9ba576751915c2",
-   "hash": "05c924251576be53f46a583385d4b823bcc3ac1523c79e230f5c3e46565cb951"
+   "prev_hash": "b467dbefc317b99413c4fcbd8cf3ce6f30c4522281f779da6a5811098091deb5",
+   "hash": "b649b7e14639af8f1d3e4b58c67da83311a8537321cf4c34c56807ea9f79244e"
   },
   {
    "seq": 19,
-   "ts": "2026-12-18T01:53:21.925",
+   "ts": "2026-12-19T16:34:11.026",
    "type": "language_switch",
    "payload": {
     "detected": "hi",
     "explicit": false,
     "to": "hi"
    },
-   "prev_hash": "05c924251576be53f46a583385d4b823bcc3ac1523c79e230f5c3e46565cb951",
-   "hash": "c0b78de1a7b0e3e0daff6a0350c149e9e84eaa6b02d142f7fd50ef6a30b50612"
+   "prev_hash": "b649b7e14639af8f1d3e4b58c67da83311a8537321cf4c34c56807ea9f79244e",
+   "hash": "7b34d7b786f800738563cb34927748a9491506b00aef53510df8f7eb3e21afed"
   },
   {
    "seq": 20,
-   "ts": "2026-12-18T01:53:21.926",
+   "ts": "2026-12-19T16:34:11.041",
    "type": "caller_turn",
    "payload": {
     "detected_lang": "hi",
@@ -299,12 +299,12 @@
     "stt": {},
     "text": "मेरे डेबिट कार्ड पर ऑनलाइन ट्रांजैक्शन चालू कर दीजिए"
    },
-   "prev_hash": "c0b78de1a7b0e3e0daff6a0350c149e9e84eaa6b02d142f7fd50ef6a30b50612",
-   "hash": "52a3890596fed3d3a3cc694417efdc311ec2ed31307ef23894d0d677a205f050"
+   "prev_hash": "7b34d7b786f800738563cb34927748a9491506b00aef53510df8f7eb3e21afed",
+   "hash": "963daa75dcd11791800e3a39c31033ec71d4dced90e001fea213753bc54738b2"
   },
   {
    "seq": 21,
-   "ts": "2026-12-18T01:53:21.927",
+   "ts": "2026-12-19T16:34:11.060",
    "type": "intent",
    "payload": {
     "confidence": 0.85,
@@ -319,12 +319,12 @@
     "rules_intent": "card_controls",
     "source": "rules"
    },
-   "prev_hash": "52a3890596fed3d3a3cc694417efdc311ec2ed31307ef23894d0d677a205f050",
-   "hash": "c514f427f0c4bd19009263d328e82cb4d2c2d16e36105caeab016df1d7749371"
+   "prev_hash": "963daa75dcd11791800e3a39c31033ec71d4dced90e001fea213753bc54738b2",
+   "hash": "da5f646d92e225597dcac3f261d12dcd5aa154d703ea4d3dffce56af728efbeb"
   },
   {
    "seq": 22,
-   "ts": "2026-12-18T01:53:21.928",
+   "ts": "2026-12-19T16:34:11.077",
    "type": "policy_decision",
    "payload": {
     "allowed": true,
@@ -332,15 +332,15 @@
     "reason": "ok",
     "tool": "get_debit_card"
    },
-   "prev_hash": "c514f427f0c4bd19009263d328e82cb4d2c2d16e36105caeab016df1d7749371",
-   "hash": "be7c006d9ca6f412e2ecc49cccfb07d92b151495fe2569eb1a41405032b1f604"
+   "prev_hash": "da5f646d92e225597dcac3f261d12dcd5aa154d703ea4d3dffce56af728efbeb",
+   "hash": "014fed80e7314b166f787a09081fa3da2ef289f84343e097a66bea5fd76c6820"
   },
   {
    "seq": 23,
-   "ts": "2026-12-18T01:53:21.929",
+   "ts": "2026-12-19T16:34:11.097",
    "type": "system_call",
    "payload": {
-    "latency_ms": 0,
+    "latency_ms": 1,
     "ok": true,
     "params": {},
     "result_summary": {
@@ -349,23 +349,23 @@
     "simulated": true,
     "tool": "get_debit_card"
    },
-   "prev_hash": "be7c006d9ca6f412e2ecc49cccfb07d92b151495fe2569eb1a41405032b1f604",
-   "hash": "b1dfd22c4f9c5c624dd0a42485a70329e306e266408ad3058fb38684a8ae1800"
+   "prev_hash": "014fed80e7314b166f787a09081fa3da2ef289f84343e097a66bea5fd76c6820",
+   "hash": "2884aec633b5923bffd66d5a57b0dbecd6c246fd5d7785a52e62f778288ae316"
   },
   {
    "seq": 24,
-   "ts": "2026-12-18T01:53:21.930",
+   "ts": "2026-12-19T16:34:11.114",
    "type": "auth_step",
    "payload": {
     "channel": "simulated_sms",
     "step": "otp_sent"
    },
-   "prev_hash": "b1dfd22c4f9c5c624dd0a42485a70329e306e266408ad3058fb38684a8ae1800",
-   "hash": "4b0e4c8cd50c48182d2c00982ede0c45d0d22eb358692a4abd6fa0e2ac7afa0d"
+   "prev_hash": "2884aec633b5923bffd66d5a57b0dbecd6c246fd5d7785a52e62f778288ae316",
+   "hash": "c1d6f54e99514ce394b36db32a72a32de55d3ff6c9d94f25e923f4d9c61dbc84"
   },
   {
    "seq": 25,
-   "ts": "2026-12-18T01:53:21.931",
+   "ts": "2026-12-19T16:34:11.178",
    "type": "agent_turn",
    "payload": {
     "actions": [
@@ -373,15 +373,15 @@
     ],
     "expect": "keypad_otp",
     "lang": "hi",
-    "processing_ms": 5,
+    "processing_ms": 151,
     "text": "आपकी सुरक्षा के लिए, मैंने आपके रजिस्टर्ड मोबाइल नंबर पर एक OTP भेजा है। कृपया उसे कीपैड पर टाइप कीजिए, बोलकर मत बताइए।"
    },
-   "prev_hash": "4b0e4c8cd50c48182d2c00982ede0c45d0d22eb358692a4abd6fa0e2ac7afa0d",
-   "hash": "4bde7b6b45f111f49f819a6210b8a902259e8bc9396a6dec5d149d78f594d171"
+   "prev_hash": "c1d6f54e99514ce394b36db32a72a32de55d3ff6c9d94f25e923f4d9c61dbc84",
+   "hash": "28a9313df3ea606b85606a374a21ba54f37d2b2c3f01347da1f1789fdbd2aa7f"
   },
   {
    "seq": 26,
-   "ts": "2026-12-18T01:53:21.932",
+   "ts": "2026-12-19T16:34:11.198",
    "type": "caller_turn",
    "payload": {
     "detected_lang": null,
@@ -390,24 +390,24 @@
     "stt": {},
     "text": ""
    },
-   "prev_hash": "4bde7b6b45f111f49f819a6210b8a902259e8bc9396a6dec5d149d78f594d171",
-   "hash": "7ec9dcf854c76f738882cbb99275c17797800ed73b9f2790bfe5aeace03651e3"
+   "prev_hash": "28a9313df3ea606b85606a374a21ba54f37d2b2c3f01347da1f1789fdbd2aa7f",
+   "hash": "47a1acc11acce1f4ae983330172da12b3c7b3ed8436ffab63e62943364c7d150"
   },
   {
    "seq": 27,
-   "ts": "2026-12-18T01:53:21.934",
+   "ts": "2026-12-19T16:34:11.306",
    "type": "auth_step",
    "payload": {
     "level": 3,
     "result": "ok",
     "step": "otp"
    },
-   "prev_hash": "7ec9dcf854c76f738882cbb99275c17797800ed73b9f2790bfe5aeace03651e3",
-   "hash": "21fb3d998409b0ac865c7928ff2169201f1202d51d191e18e931af37f8e7d162"
+   "prev_hash": "47a1acc11acce1f4ae983330172da12b3c7b3ed8436ffab63e62943364c7d150",
+   "hash": "19be8d301fa4ed6be7d509c18c0783a6fc4250d1f720f397a39890695194fa11"
   },
   {
    "seq": 28,
-   "ts": "2026-12-18T01:53:21.935",
+   "ts": "2026-12-19T16:34:11.389",
    "type": "policy_decision",
    "payload": {
     "allowed": true,
@@ -415,15 +415,15 @@
     "reason": "ok",
     "tool": "get_debit_card"
    },
-   "prev_hash": "21fb3d998409b0ac865c7928ff2169201f1202d51d191e18e931af37f8e7d162",
-   "hash": "fef8961f0e80c64eedbec7b8f0b9155b24e6200fd1f33a2ced7a2bf3abe777d2"
+   "prev_hash": "19be8d301fa4ed6be7d509c18c0783a6fc4250d1f720f397a39890695194fa11",
+   "hash": "a77cccd822a2c9221f07ae08b502a35d465d36bb947a216bb8fcd4122b29cd5d"
   },
   {
    "seq": 29,
-   "ts": "2026-12-18T01:53:21.936",
+   "ts": "2026-12-19T16:34:11.476",
    "type": "system_call",
    "payload": {
-    "latency_ms": 0,
+    "latency_ms": 1,
     "ok": true,
     "params": {},
     "result_summary": {
@@ -432,12 +432,12 @@
     "simulated": true,
     "tool": "get_debit_card"
    },
-   "prev_hash": "fef8961f0e80c64eedbec7b8f0b9155b24e6200fd1f33a2ced7a2bf3abe777d2",
-   "hash": "9dd75fda4689288650f57c25adbc5b54f0535e1b446ff4fcc3d5e6cae5d6208e"
+   "prev_hash": "a77cccd822a2c9221f07ae08b502a35d465d36bb947a216bb8fcd4122b29cd5d",
+   "hash": "4b05345fcd1674fbd6149a0a644f4970d401a022c2b1e52fe07d90217438e8fa"
   },
   {
    "seq": 30,
-   "ts": "2026-12-18T01:53:21.936",
+   "ts": "2026-12-19T16:34:11.526",
    "type": "confirmation_requested",
    "payload": {
     "params": {
@@ -448,29 +448,29 @@
       ]
      ]
     },
-    "token": "23a207",
+    "token": "7df247",
     "tool": "set_debit_controls"
    },
-   "prev_hash": "9dd75fda4689288650f57c25adbc5b54f0535e1b446ff4fcc3d5e6cae5d6208e",
-   "hash": "2b0aaa532351577f10cd0fd13ee756d0f79aaa45631b3779bc5d2a0dfcc049ff"
+   "prev_hash": "4b05345fcd1674fbd6149a0a644f4970d401a022c2b1e52fe07d90217438e8fa",
+   "hash": "a5dc53c711cdc09d0b3f00eed2909fb7c4dd85a7d466d4591b2fdbfd73bebdd5"
   },
   {
    "seq": 31,
-   "ts": "2026-12-18T01:53:21.937",
+   "ts": "2026-12-19T16:34:11.576",
    "type": "agent_turn",
    "payload": {
     "actions": [],
     "expect": "yes_no",
     "lang": "hi",
-    "processing_ms": 5,
+    "processing_ms": 377,
     "text": "धन्यवाद, वेरिफ़ाई हो गया। कन्फ़र्म कर लेती हूँ, आपके डेबिट कार्ड, एंडिंग 3257, पर मैं ऑनलाइन ट्रांज़ैक्शन चालू कर दूँगी। क्या मैं आगे बढ़ूँ?"
    },
-   "prev_hash": "2b0aaa532351577f10cd0fd13ee756d0f79aaa45631b3779bc5d2a0dfcc049ff",
-   "hash": "e46ec29463132fa37a826e5ca58069c3962c0d58250c0b81a390293fd686fcd8"
+   "prev_hash": "a5dc53c711cdc09d0b3f00eed2909fb7c4dd85a7d466d4591b2fdbfd73bebdd5",
+   "hash": "aafc8f69268c780d79b674348e983feacaf7e04d2aa22ca93d01ec350b7c9e42"
   },
   {
    "seq": 32,
-   "ts": "2026-12-18T01:53:21.938",
+   "ts": "2026-12-19T16:34:11.655",
    "type": "caller_turn",
    "payload": {
     "detected_lang": "hi",
@@ -479,24 +479,24 @@
     "stt": {},
     "text": "हाँ"
    },
-   "prev_hash": "e46ec29463132fa37a826e5ca58069c3962c0d58250c0b81a390293fd686fcd8",
-   "hash": "ccfe57df37d5362f7e1728ac78d3105e67ed8092730d17024609270da282816d"
+   "prev_hash": "aafc8f69268c780d79b674348e983feacaf7e04d2aa22ca93d01ec350b7c9e42",
+   "hash": "d130b7ff238600eb7d70d8c22c41e1719e40567ef031199dd9a124246c871139"
   },
   {
    "seq": 33,
-   "ts": "2026-12-18T01:53:21.939",
+   "ts": "2026-12-19T16:34:11.734",
    "type": "confirmation",
    "payload": {
     "answer": "yes",
-    "token": "23a207",
+    "token": "7df247",
     "tool": "set_debit_controls"
    },
-   "prev_hash": "ccfe57df37d5362f7e1728ac78d3105e67ed8092730d17024609270da282816d",
-   "hash": "46592947f413e65b8ad28a695edffe33ba44a743605664e87d1af8b28b9c539b"
+   "prev_hash": "d130b7ff238600eb7d70d8c22c41e1719e40567ef031199dd9a124246c871139",
+   "hash": "06a9a077e17ad20e618bbbb79c7b00c955483f5597b91250eeeb22d19cda3d89"
   },
   {
    "seq": 34,
-   "ts": "2026-12-18T01:53:21.939",
+   "ts": "2026-12-19T16:34:11.751",
    "type": "policy_decision",
    "payload": {
     "allowed": true,
@@ -504,15 +504,15 @@
     "reason": "ok",
     "tool": "set_debit_controls"
    },
-   "prev_hash": "46592947f413e65b8ad28a695edffe33ba44a743605664e87d1af8b28b9c539b",
-   "hash": "b9ab210b9bb1a6f620d8531b70c1267cb5e38a56ffa4d5040f616a01539e5787"
+   "prev_hash": "06a9a077e17ad20e618bbbb79c7b00c955483f5597b91250eeeb22d19cda3d89",
+   "hash": "eebd484b82e68a10e0a0e5c0ec10f23be31ca8e44c02ab2668fe03a2a44297d1"
   },
   {
    "seq": 35,
-   "ts": "2026-12-18T01:53:21.941",
+   "ts": "2026-12-19T16:34:11.874",
    "type": "system_call",
    "payload": {
-    "latency_ms": 0,
+    "latency_ms": 46,
     "ok": true,
     "params": {
      "changes": [
@@ -534,26 +534,26 @@
     "simulated": true,
     "tool": "set_debit_controls"
    },
-   "prev_hash": "b9ab210b9bb1a6f620d8531b70c1267cb5e38a56ffa4d5040f616a01539e5787",
-   "hash": "ea9dd8de561b993b3c8681562b5193049075c629970928197991f95bc5b08a65"
+   "prev_hash": "eebd484b82e68a10e0a0e5c0ec10f23be31ca8e44c02ab2668fe03a2a44297d1",
+   "hash": "ed035ffe9e4a6596e06ff810064bdf110bfd35544dc9848a14d3cecd395f9067"
   },
   {
    "seq": 36,
-   "ts": "2026-12-18T01:53:21.942",
+   "ts": "2026-12-19T16:34:11.892",
    "type": "agent_turn",
    "payload": {
     "actions": [],
     "expect": null,
     "lang": "hi",
-    "processing_ms": 3,
+    "processing_ms": 236,
     "text": "हो गया। आपके डेबिट कार्ड, एंडिंग 3257, पर ऑनलाइन ट्रांज़ैक्शन चालू कर दिए गए। क्या मैं आपकी और कोई मदद कर सकती हूँ?"
    },
-   "prev_hash": "ea9dd8de561b993b3c8681562b5193049075c629970928197991f95bc5b08a65",
-   "hash": "04b50ba512cd1e4d4e2da9992453eaeede10fb0f9d52623385918415d6376b6d"
+   "prev_hash": "ed035ffe9e4a6596e06ff810064bdf110bfd35544dc9848a14d3cecd395f9067",
+   "hash": "3f8ca0fc29c4be2b28183b2db251486d3cd94a0bfe1ca1780249b95ad65ce7fe"
   },
   {
    "seq": 37,
-   "ts": "2026-12-18T01:53:21.943",
+   "ts": "2026-12-19T16:34:11.941",
    "type": "caller_turn",
    "payload": {
     "detected_lang": "hinglish",
@@ -562,12 +562,12 @@
     "stt": {},
     "text": "Mujhe naya card chahiye, kisi executive se baat karwa dijiye"
    },
-   "prev_hash": "04b50ba512cd1e4d4e2da9992453eaeede10fb0f9d52623385918415d6376b6d",
-   "hash": "6b9e21ccfa9c96eb720f7054e0ec7d76f60fc098bfca19ee2482a7d7daf39888"
+   "prev_hash": "3f8ca0fc29c4be2b28183b2db251486d3cd94a0bfe1ca1780249b95ad65ce7fe",
+   "hash": "f45c8cd944a10aa9a46305d24d6e3f6403462b4511d6d58b7da1809606f7eb8a"
   },
   {
    "seq": 38,
-   "ts": "2026-12-18T01:53:21.943",
+   "ts": "2026-12-19T16:34:11.960",
    "type": "intent",
    "payload": {
     "confidence": 0.92,
@@ -577,24 +577,24 @@
     "rules_intent": "transfer_request",
     "source": "rules"
    },
-   "prev_hash": "6b9e21ccfa9c96eb720f7054e0ec7d76f60fc098bfca19ee2482a7d7daf39888",
-   "hash": "e2314ca4f1dc9c960ed1aa648310f4160b3c04030467c27c03ffd10c6943e332"
+   "prev_hash": "f45c8cd944a10aa9a46305d24d6e3f6403462b4511d6d58b7da1809606f7eb8a",
+   "hash": "c46e652235dab5215839b9654f2f0fbf6cf1157719b27b5fa9280ed8dcf35641"
   },
   {
    "seq": 39,
-   "ts": "2026-12-18T01:53:21.945",
+   "ts": "2026-12-19T16:34:12.012",
    "type": "escalation",
    "payload": {
     "department": "cards",
-    "handoff_id": "HO-D9C09271",
+    "handoff_id": "HO-D3EA7BD2",
     "reason": "customer_request"
    },
-   "prev_hash": "e2314ca4f1dc9c960ed1aa648310f4160b3c04030467c27c03ffd10c6943e332",
-   "hash": "974425504424c03e546341412f7c52d7ab21d8cb1d2e17cd1c56fbd9cdfcbd97"
+   "prev_hash": "c46e652235dab5215839b9654f2f0fbf6cf1157719b27b5fa9280ed8dcf35641",
+   "hash": "f23e092847c3aa55b79f1d74b3dcba7853831419904c01ef81bc650f9d1a2bf4"
   },
   {
    "seq": 40,
-   "ts": "2026-12-18T01:53:21.946",
+   "ts": "2026-12-19T16:34:12.069",
    "type": "agent_turn",
    "payload": {
     "actions": [
@@ -602,22 +602,22 @@
     ],
     "expect": null,
     "lang": "hi",
-    "processing_ms": 3,
+    "processing_ms": 128,
     "text": "जी ज़रूर। मैं आपको अभी हमारी कार्ड्स टीम से कनेक्ट कर रही हूँ और जो हमने बात की है वो भी उन्हें बता दूँगी, ताकि आपको दोबारा न बताना पड़े। कृपया लाइन पर बने रहिए।"
    },
-   "prev_hash": "974425504424c03e546341412f7c52d7ab21d8cb1d2e17cd1c56fbd9cdfcbd97",
-   "hash": "10a008110d3c93d780c9acdd4d58d8a2b51bbc87b78b8142e8c58d653c070ebc"
+   "prev_hash": "f23e092847c3aa55b79f1d74b3dcba7853831419904c01ef81bc650f9d1a2bf4",
+   "hash": "8e7caed95d99b0daa3ca755fa84102e71f901f8b9dcc64d84f7736763c8228b2"
   },
   {
    "seq": 41,
-   "ts": "2026-12-18T01:53:21.948",
+   "ts": "2026-12-19T16:34:12.118",
    "type": "call_ended",
    "payload": {
     "outcome": "transferred",
     "summary": "Asked about: kb_question, cc_info, card_controls, transfer_request. Checked: credit card outstanding; set_debit_controls completed. Outcome: transferred"
    },
-   "prev_hash": "10a008110d3c93d780c9acdd4d58d8a2b51bbc87b78b8142e8c58d653c070ebc",
-   "hash": "0cd679b017ab200e72c61880aac7eb51156c82b983e7cfdc8a785dd2d976dfa5"
+   "prev_hash": "8e7caed95d99b0daa3ca755fa84102e71f901f8b9dcc64d84f7736763c8228b2",
+   "hash": "f008f3db8c33776bc868d34a0a013a054a17c4daac19de57e7f735a9ed4fc0ba"
   }
  ],
  "chain_valid": true

@@ -33,9 +33,18 @@ export class AudioIO {
     if (this.ctx.state === "suspended") await this.ctx.resume();
   }
 
-  async playWav(arrayBuffer) {
+  // Clips are decoded asynchronously, and a short cached clip ("Is there anything else...?") can finish decoding
+  // before the longer answer that arrived just ahead of it. Chain them so they are scheduled in arrival order.
+  playWav(arrayBuffer) {
+    const gen = this.gen || 0;
+    this.chain = (this.chain || Promise.resolve()).then(() => this._playWav(arrayBuffer, gen)).catch(() => {});
+    return this.chain;
+  }
+
+  async _playWav(arrayBuffer, gen) {
     await this.ensureCtx();
     const buf = await this.ctx.decodeAudioData(arrayBuffer);
+    if (gen !== (this.gen || 0)) return;   // stopped (barge-in) while this clip was waiting: drop it
     const s = this.ctx.createBufferSource();
     s.buffer = buf;
     s.connect(this.ctx.destination);
@@ -68,6 +77,7 @@ export class AudioIO {
   }
 
   stopAll() {
+    this.gen = (this.gen || 0) + 1;      // clips still queued for decoding are dropped too
     for (const s of this.sources) { s._stopped = true; try { s.stop(); } catch (_) {} }
     this.sources.clear();
     this.nextTime = 0;

@@ -16,7 +16,9 @@ import argparse
 import asyncio
 import csv
 import json
+import os
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -28,8 +30,19 @@ ROOT = Path(__file__).resolve().parent.parent
 REF = ROOT / "bench" / "recordings_reference.json"
 
 
+def _ffmpeg() -> str:
+    """ffmpeg from PATH, or from a winget install a terminal opened before the install can't see yet."""
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    pkgs = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Packages"
+    for exe in sorted(pkgs.glob("*FFmpeg*/*/bin/ffmpeg.exe")):
+        return str(exe)
+    raise SystemExit("ffmpeg not found: install it (winget install Gyan.FFmpeg) and open a new terminal.")
+
+
 def load_pcm(path: Path) -> bytes:
-    return subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+    return subprocess.run([_ffmpeg(), "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
                           check=True, capture_output=True).stdout
 
 

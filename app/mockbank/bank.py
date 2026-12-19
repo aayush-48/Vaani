@@ -83,6 +83,10 @@ def identity_record(cif: str) -> dict[str, Any]:
     return {
         "name": c["name"], "mobile": c["mobile"],
         "last4_factors": sorted({x for x in [c["debit_last4"], c["cc_last4"], *[last4(a) for a in accts]] if x}),
+        # which product each last-4 belongs to, so the audit can say what was matched without storing the digits
+        "last4_kinds": {**{last4(a): "savings account" for a in accts},
+                        **({c["cc_last4"]: "credit card"} if c["cc_last4"] else {}),
+                        **({c["debit_last4"]: "debit card"} if c["debit_last4"] else {})},
     }
 
 
@@ -291,6 +295,8 @@ def block_card(cif: str, kind: str, mode: str) -> dict[str, Any]:
         if row["status"] == "PERM_BLOCKED":
             return {"simulated": True, "ok": False, "reason": "already_permanently_blocked", "last4": row["last4"]}
         new = "PERM_BLOCKED" if mode == "permanent" else "TEMP_BLOCKED"
+        if row["status"] == new:   # checked under the lock: two calls racing to block the same card change it once
+            return {"simulated": True, "ok": False, "reason": "already_temporarily_blocked", "last4": row["last4"]}
         ref = f"SIM-BLK-{datetime.now().strftime('%H%M%S')}{random.randint(100, 999)}"
         con.execute("UPDATE card_state SET status=?, block_mode=?, updated_at=? WHERE cif=? AND card_kind=?",
                     (new, mode, datetime.now().isoformat(timespec="seconds"), cif, kind))

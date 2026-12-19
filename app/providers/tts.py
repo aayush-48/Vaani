@@ -13,6 +13,7 @@ import asyncio
 import io
 import logging
 import re
+import os
 import threading
 import time
 import wave
@@ -185,6 +186,12 @@ class KokoroTTS(BaseTTS):
 
     def __init__(self) -> None:
         from kokoro import KPipeline  # optional dependency
+        import torch
+        # in a container the CPU count torch sees can be the host's, not the 2 vCPUs we get: too many threads thrash
+        n = int(os.getenv("TTS_THREADS", "0") or 0)
+        if n > 0:
+            torch.set_num_threads(n)
+        log.info("Kokoro TTS: torch using %d threads", torch.get_num_threads())
         self._pipes = {"hi": KPipeline(lang_code="h"), "en": KPipeline(lang_code="b")}
         self._lock = threading.Lock()   # one synthesis at a time (live turns and background prewarm share the model)
 
@@ -195,12 +202,24 @@ class KokoroTTS(BaseTTS):
         voice = settings.kokoro_voice_hi if lang == "hi" else settings.kokoro_voice_en
         pipe = self._pipes["hi" if lang == "hi" else "en"]
 
+        stop = threading.Event()   # set when the caller interrupts: queued work for a cancelled reply is skipped
+
         def run():
             with self._lock:
-                chunks = [audio for _, _, audio in pipe(spoken, voice=voice, speed=rate)]
+                if stop.is_set():
+                    return b""
+                chunks = []
+                for _, _, audio in pipe(spoken, voice=voice, speed=rate):
+                    chunks.append(audio)
+                    if stop.is_set():
+                        break
             a = np.concatenate([np.asarray(c, dtype="float32") for c in chunks]) if chunks else np.zeros(1, dtype="float32")
             return (np.clip(a, -1, 1) * 32767).astype("<i2").tobytes()
-        pcm = await asyncio.to_thread(run)
+        try:
+            pcm = await asyncio.to_thread(run)
+        except asyncio.CancelledError:
+            stop.set()
+            raise
         return TTSAudio(_wav(pcm, 24000), spoken, lang, int((time.perf_counter() - t0) * 1000))
 
 

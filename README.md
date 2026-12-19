@@ -20,6 +20,21 @@ the full context. Every interaction is written to a hash-chained audit trail and
 | Audit trail viewer for any call (hash-chain verification, JSON download) | `/audit/<call_id>` |
 | Benchmark over the organiser's test cases, multi-turn, Hinglish, language switch, security | `bench/` |
 
+## Headline results
+
+| What was tested | Result | Details |
+|---|---|---|
+| Organiser's test cases (Test Cases.docx), English + Hindi | **158 / 158** correct intent, behaviour and reply language | `docs/EVALUATION_RESULTS.md`, `docs/TEST_CASE_REPLIES.md` |
+| Multi-turn, Hinglish and language-switch scenarios | **20 / 20** passed | `docs/EVALUATION_RESULTS.md` |
+| Security and control probes (no disclosure before verification, no action without a yes, prompt injection…) | **11 / 11** passed | `docs/EVALUATION_RESULTS.md` |
+| Held-out paraphrases, never tuned against (rules only, no LLM) | **75%** intent accuracy (40 cases), 100% reply language | `docs/EVALUATION_RESULTS.md` |
+| 30 real-voice recordings by two speakers, played as calls into the live server | **29 / 30** handled correctly | `docs/AUDIO_TEST_RESULTS.md` |
+| Response time, 3 final live calls on the deployed server (30 spoken turns) | median **2.2 s** (0.7 s when the reply is a pre-generated sentence); speech-to-text 0.2 s, understanding + bank lookup 0.5 s | `docs/LATENCY_RESULTS.md` |
+| Response time heard by the caller (30 recordings, last word to first sound) | median **1.85 s** | `docs/LATENCY_RESULTS.md` |
+
+The text-level test cases run locally (about 350 LLM requests, more than the free tier allows in a day); the
+recordings and live calls ran on the deployed Cloud Run service.
+
 ## Quick start (laptop, no GPU)
 
 Requirements: Python 3.11+, `ffmpeg`, Chrome or Edge (microphone + 16 kHz audio context).
@@ -67,6 +82,7 @@ pytest -q                                  # unit + journey tests (no network ne
 python -m bench.run_bench                  # organiser test cases (EN + HI), multi-turn, Hinglish, switch, security
 LLM_PROVIDER=none python -m bench.run_bench    # deterministic rules-only baseline
 python -m bench.audio_bench                # STT WER / language ID / latency on the 3 provided recordings
+python -m bench.audio_script               # real-voice test: 30 clips by two speakers in bench/recordings/, scored end to end
 python -m scripts.demo_call                # the 4 required journeys in one call -> docs/sample_audit_trail.json
 python -m scripts.chat_cli --ani 7107420369    # talk to the agent in the terminal (#3257 = keypad)
 ```
@@ -76,9 +92,13 @@ Results are written to `docs/EVALUATION_RESULTS.md`.
 ## Documentation
 
 - `docs/ARCHITECTURE.md` – components, call flow, control layer, data flow
-- `docs/DEMO_SCRIPT.md` – a 6-minute live demo covering all required journeys
-- `docs/AWS_MIGRATION.md` – moving to the AUreka AWS sandbox (no GPU, USD 100 budget)
-- `docs/DATA_AND_KB_FINDINGS.md` – what the dummy data and KB do and don't contain, and how the agent handles it
 - `docs/LIMITATIONS_AND_RISKS.md` – known limitations, risks, third-party models and services
-- `docs/EVALUATION_RESULTS.md` – latest benchmark output
+- `docs/EVALUATION_RESULTS.md` – latest benchmark output (158 test cases, held-out paraphrases, scenarios, security probes)
+- `docs/TEST_CASE_REPLIES.md` – Vaani's exact reply to every test case
+- `docs/AUDIO_TEST_RESULTS.md` – 30 real-voice recordings played into the live server
+- `docs/LATENCY_RESULTS.md` – response times from the final live calls and the recordings
 - `docs/sample_audit_trail.json` – a complete audit trail of the scripted demo call
+
+---
+
+Made with ❤️ by Aayush

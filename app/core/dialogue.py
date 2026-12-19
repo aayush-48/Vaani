@@ -23,6 +23,10 @@ from app.core.templates import acct_type, dept, desc, t, w
 from app.mockbank import bank
 from app.providers.llm import BaseLLM
 
+RATE_WORDS = r"\brates?\b|interest|ब्याज|इंटरेस्ट|\bdar\b|दर\b|\bbyaj\b|\bbyaaj\b|returns?\b|रिटर्न"
+# words that make a rate question about the caller's own product ("me"/"mujhe" alone don't: "tell me the FD rate")
+OWN_WORDS = r"\bmy\b|\bmine\b|मेरा|मेरी|मेरे|\bmera\b|\bmeri\b|\bmere\b|\bi have\b|\bi've\b|\bam i\b|\bi am getting\b|\bi get\b|\bi'm getting\b|मुझे मिल|\bmujhe mil"
+
 log = logging.getLogger("vaani.dialogue")
 
 PERSONAL = {"balance", "account_info", "transactions", "txn_dispute", "fd_info", "loan_info", "cc_info", "debit_card_info",
@@ -96,8 +100,13 @@ class Conversation:
         tl = detect(text, stt_lang) if text else None
         if tl and tl.label != "unknown":
             self.langs_seen.add(tl.label)
-            # a pure digit / keypad-like reply must not flip the language
-            if not (sensitive_stage and extract_digits(text)):
+            # a pure digit / keypad-like reply, or a name (Whisper may write an English speaker's name in Devanagari),
+            # must not flip the language
+            # nor may a short reply at a yes/no, rating or "which one?" step ("Huh? Huh?", "Donokki batado"):
+            # Whisper garbles those most, and one garbled word is no reason to change the caller's language
+            distinct = {w for w in re.findall(r"\w+", (text or "").lower())}
+            short_answer = self.stage in ("confirm", "csat", "clarify") and len(distinct) < 5 and not tl.explicit_request
+            if not (sensitive_stage and extract_digits(text)) and self.stage != "auth_name" and not short_answer:
                 _, switched = self.lang.update(tl)
                 if switched:
                     audit.log(self.call_id, "language_switch", {"to": self.lang.reply_lang, "detected": tl.label, "explicit": bool(tl.explicit_request)})
@@ -145,12 +154,21 @@ class Conversation:
             return await self._auth_turn(text, dtmf, lang)
         if st == "confirm":
             return await self._confirm_turn(text, dtmf, lang)
+        csat_probe = False
         if st == "csat":
+            if text and not dtmf and _rating(text, in_csat=True):
+                return self._csat_turn(text, dtmf, lang)
             if text and not dtmf and not extract_digits(text):
                 from app.core.nlu_rules import parse
                 q = parse(text)
-                if q.intent in PERSONAL | {"kb_question", "transfer_request", "card_block", "card_unblock", "card_controls"}:
-                    # a new request instead of a rating: carry on with the call
+                words = len(norm(text).split())
+                if q.intent in CSAT_EXIT | {"transfer_request"}:
+                    # a clear new request instead of a rating (the rules found it): carry on with the call
+                    self.stage = st = "normal"
+                elif words >= 3 and not _closing(text, q.intent):
+                    # maybe a new request the rules can't read: let the LLM look, but only a real request leaves
+                    # the rating step (see below); unclear speech here is a rating we didn't catch
+                    csat_probe = True
                     self.stage = st = "normal"
             if st == "csat":
                 return self._csat_turn(text, dtmf, lang)
@@ -158,6 +176,10 @@ class Conversation:
             r.texts.append(t("transfer", lang, dept=dept(self.offer.get("dept", "customer_care") if self.offer else "customer_care", lang)))
             return r
         if dtmf and not text:
+            if dtmf.strip() == "0":   # IVR convention, and the way out when speech can't be heard
+                from app.core.nlu_rules import parse
+                self.stage, self.offer, self.clarify = "normal", None, None
+                return await self._route(parse("connect me to an executive"), "", lang)
             r.texts.append(t("not_understood", lang))
             return r
 
@@ -167,6 +189,22 @@ class Conversation:
             self.stats["nlu_fallbacks"] += 1
         audit.log(self.call_id, "intent", {"intent": nlu.intent, "confidence": nlu.confidence, "entities": nlu.entities,
                                            "deferred": nlu.deferred_intent, "source": nlu.source, **meta})
+        tl_req = detect(text).explicit_request if text else None
+        if tl_req and _only_language_request(text) and nlu.intent not in ("transfer_request", "goodbye"):
+            # "Hindi में बताइए": not a product question; switch and give the last answer again in that language
+            r = Reply(lang=tl_req, texts=[t("lang_switched", tl_req)])
+            goal = self.ctx.get("last_goal")
+            if goal is not None and self.policy.auth.level >= 2 and goal.intent in PERSONAL:
+                self.stage, self.offer, self.clarify = "normal", None, None
+                return await self._run_goal(goal, tl_req, r)
+            if self.clarify:
+                return await self._run_goal(self.clarify["goal"], tl_req, r)
+            return r
+        if csat_probe and nlu.intent not in CSAT_EXIT:
+            # never frustration, a transfer or "didn't catch that" at the rating question: ask for the number again
+            self.stage = "csat"
+            audit.log(self.call_id, "csat", {"unclear": text[:60], "llm_intent": nlu.intent})
+            return self._csat_retry(lang)
 
         if st in ("offer", "continuity_q", "deferred_offer") and nlu.intent in ("yes", "no", "unknown", "thanks", "selection", "cancel", "goodbye") or \
                 (st in ("offer", "continuity_q", "deferred_offer") and yes_no(text) and nlu.intent not in PERSONAL | {"kb_question", "transfer_request"}):
@@ -180,11 +218,33 @@ class Conversation:
                 return await self._clarify_answer(text, nlu, lang)
             if nlu.intent == "which_card_query" and self.clarify.get("kind") == "card":
                 return await self._run_goal(self.clarify["goal"], lang)
+            # a bare "thank you" / "okay" is not an answer (and is Whisper's commonest invention on silence):
+            # ask the question again rather than dropping it
+            if nlu.intent in ("thanks", "ack") or (nlu.intent == "goodbye" and len(norm(text).split()) <= 2 and not re.search(r"bye|बाय|अलविदा", norm(text))):
+                audit.log(self.call_id, "clarification", {"kept_question": self.clarify.get("kind"), "heard": text[:40]})
+                return await self._run_goal(self.clarify["goal"], lang)
+        if st == "continuity_q" and self.continuity_item:
+            if nlu.intent in self.continuity_item.get("related", ()):
+                audit.log(self.call_id, "continuity", {"answer": "continued", "via": nlu.intent})
+            elif nlu.intent not in ("unknown", "greet", "selection", "transfer_request", "frustration"):
+                self._close_continuity("dismissed", "caller moved on to a new request")
         self.stage, self.offer, self.clarify = "normal", None, None if st != "clarify" or nlu.intent not in ("selection",) else self.clarify
         return await self._route(nlu, text, lang)
 
+    def _close_continuity(self, status: str, why: str) -> None:
+        """Mark the earlier call's issue so later calls don't raise it again."""
+        ci = self.continuity_item
+        if not ci or ci.get("closed"):
+            return
+        ci["closed"] = status
+        audit.set_memory_item_status(ci["from_call"], ci["item_idx"], status)
+        audit.log(self.call_id, "continuity", {"closed": status, "from_call": ci["from_call"], "item_type": ci.get("type"), "reason": why})
+
     async def _route(self, nlu: NLUResult, text: str, lang: str) -> Reply:
         r = Reply(lang=lang)
+        follow = self._rate_followup(text, nlu)
+        if follow:
+            return await self._kb(follow, NLUResult("kb_question", 0.8, {}, source="context", kb_query=follow), lang, r)
         nlu = self._public_or_personal(nlu, text)
         intent = nlu.intent
         if intent not in ("unknown", "selection", "yes", "no"):
@@ -230,7 +290,10 @@ class Conversation:
             r.texts.append(t("slow_ok", lang))
             return r
         if intent == "goodbye" or (intent == "no" and self.history and len(self.intents) > 0):
-            return self._close(r, lang)
+            return self._close(r, lang, text)
+        if intent == "thanks" and (_rating(text, in_csat=False) or re.search(
+                r"\b(end the call|cut the call|you can end|nothing (more|else)|that'?s all|bye)\b|कॉल (काट|बंद)|और कुछ नहीं", norm(text))):
+            return self._close(r, lang, text)   # "thank you, nothing more, you can end the call (I give you 5)"
         if intent == "thanks":
             r.texts += [t("welcome_back", lang), t("anything_else", lang)]
             self.stage, self.offer = "offer", {"kind": "anything_else"}
@@ -300,9 +363,29 @@ class Conversation:
                           "code": code if settings.show_demo_otp else None})
         return r
 
+    def _card_correction(self, text: str, current: str | None) -> str | None:
+        """'no wait, the credit card' / 'sorry, I meant debit' / 'nahi, credit card wala': the other card."""
+        if not text:
+            return None
+        from app.core.nlu_rules import _card_kind
+        n = norm(text)
+        kind = _card_kind(n)
+        if not kind or kind == current or extract_digits(text):
+            return None
+        marker = re.search(r"\bno\b|\bnot\b|wait|sorry|i meant|i mean|actually|instead|\bnahi\b|\bnahin\b|नहीं|नही|गलती|galti|\bwala\b|वाला", n)
+        return kind if marker or len(n.split()) <= 4 else None
+
     async def _auth_turn(self, text: str, dtmf: str | None, lang: str) -> Reply:
         r = Reply(lang=lang)
         st = self.stage
+        if st == "auth_otp" and not dtmf and self.goal and self.goal.intent in ("card_block", "card_unblock"):
+            kind = self._card_correction(text, self.goal.entities.get("card_kind"))
+            if kind:   # caller corrected which card while we wait for the OTP: same OTP, corrected card
+                self.goal.entities.update(card_kind=kind, last4=None, corrected=True)
+                audit.log(self.call_id, "clarification", {"correction": "card_kind", "to": kind, "stage": st})
+                r.texts += [t("correction_card", lang, kind=w(kind, lang)), t("otp_sent", lang)]
+                r.expect = "keypad_otp"
+                return r
         raw_digits = dtmf or extract_digits(text or "")
         # let the caller escape the auth loop
         if text and not raw_digits:
@@ -342,7 +425,8 @@ class Conversation:
                 r.texts.append(t("auth_name_again", lang))
                 return r
             name = extract_name(text or "")
-            if not name or raw_digits:
+            # "thank you" / "okay" is not a name (and is Whisper's commonest invention on silence): ask again, no failed attempt
+            if not name or raw_digits or q.intent in ("thanks", "yes", "no", "goodbye", "greet") and len((text or "").split()) <= 3:
                 r.texts.append(t("auth_ask_name", lang))
                 return r
             res = await asyncio.to_thread(self.policy.submit_name, name)
@@ -408,15 +492,19 @@ class Conversation:
         if not already_said:
             r.texts.append(t("auth_ok", lang, name=name))
         self.stage = "normal"
-        mem = await asyncio.to_thread(audit.recent_memory, self.policy.auth.cif, 3)
-        item = next((it for m in mem for it in m["open_items"] if it.get("status", "open") == "open"), None)
-        if item:
-            self.continuity_item = {**item, "from_call": mem[0]["call_id"], "date": mem[0]["created_at"][:10]}
-            audit.log(self.call_id, "continuity", {"found": True, "item_type": item.get("type"), "from_call": mem[0]["call_id"]})
-            topic = item.get("topic_" + lang) or item.get("topic_en", "")
+        mem = await asyncio.to_thread(audit.recent_memory, self.policy.auth.cif, 3, settings.continuity_days)
+        found = next(((m, i, it) for m in mem for i, it in enumerate(m["open_items"]) if it.get("status", "open") == "open"), None)
+        if found:
+            m, idx, item = found
             related = {"card_blocked_temporary": {"card_block", "card_unblock", "debit_card_info", "cc_info", "card_controls"},
                        "card_blocked_permanent": {"card_block", "card_unblock", "debit_card_info", "cc_info"},
                        "dispute": {"txn_dispute", "transactions"}}.get(item.get("type"), set())
+            # the date and call are the ones where this issue was raised, not just the latest call
+            self.continuity_item = {**item, "from_call": m["call_id"], "item_idx": idx, "date": m["created_at"][:10],
+                                    "related": sorted(related)}
+            audit.log(self.call_id, "continuity", {"found": True, "item_type": item.get("type"), "from_call": m["call_id"],
+                                                   "within_days": settings.continuity_days})
+            topic = item.get("topic_" + lang) or item.get("topic_en", "")
             if not self.goal or self.goal.intent in ("unknown", "greet", "selection") or self.goal.intent in related:
                 r.texts.append(t("continuity", lang, date=fmt_date(self.continuity_item["date"], lang), topic=topic))
                 self.stage = "continuity_q"
@@ -466,7 +554,13 @@ class Conversation:
         return r
 
     async def _call(self, tool: str, **params) -> dict[str, Any]:
-        return await asyncio.to_thread(self.policy.execute, tool, params)
+        """Read-only bank lookups. A hung backend must not leave the caller in silence: past bank_timeout_s it is
+        treated as unavailable (retry or transfer). Actions are not sent through here, so a timeout never hides a change."""
+        try:
+            return await asyncio.wait_for(asyncio.to_thread(self.policy.execute, tool, params), timeout=settings.bank_timeout_s)
+        except asyncio.TimeoutError:
+            audit.log(self.call_id, "error", {"where": tool, "reason": f"bank timeout after {settings.bank_timeout_s:.0f}s"})
+            raise bank.BankUnavailable(f"timeout during {tool}") from None
 
     def _offer_transfer(self, r: Reply, dept_key: str, reason: str) -> None:
         self.stage, self.offer = "offer", {"kind": "transfer", "dept": dept_key, "reason": reason}
@@ -602,10 +696,11 @@ class Conversation:
         if e.get("keyword"):
             params["keyword"] = e["keyword"]
         if e.get("min_amount"):
-            params["min_amount"] = int(e["min_amount"])
-        if e.get("amount"):
-            params["min_amount"] = int(e["amount"] * 0.97)
-            params["max_amount"] = int(e["amount"] * 1.03 + 1)
+            params["min_amount"] = int(float(e["min_amount"]))
+        elif e.get("amount"):
+            amt = float(e["amount"])
+            params["min_amount"] = int(amt * 0.97)
+            params["max_amount"] = int(amt * 1.03 + 1)
         for k in ("since", "until"):
             if e.get(k):
                 params[k] = e[k] if isinstance(e[k], date) else date.fromisoformat(str(e[k]))
@@ -898,6 +993,11 @@ class Conversation:
             nlu.entities["card_kind"] = kind
             self._ask_clarify(r, lang, "block_mode", nlu, t("which_block_mode", lang))
             return
+        if mode == "temporary" and c["status"] == "TEMP_BLOCKED":
+            # nothing to do: say so instead of "blocking" again with a new reference (no OTP needed to learn this)
+            r.texts.append(t("already_temp_blocked", lang, kind=w(kind, lang), last4=c["last4"]))
+            self.outcomes.append("answered")
+            return
         if self.policy.auth.level < 3:
             nlu.entities.update(card_kind=kind, block_mode=mode)
             raise PolicyDenied("insufficient_auth", 3)
@@ -948,7 +1048,12 @@ class Conversation:
         if unsupported and any(u in ("international", "contactless") for u in unsupported):
             r.texts.append(t("dc_unsupported_channel", lang))
         if not changes:
-            if not unsupported:
+            named = [ch for ch in (nlu.entities.get("named_channels") or []) if ch in ("ecom", "pos", "atm")]
+            if named:
+                # the setting is clear but "off" or "on" isn't (e.g. "बन कर दो"): ask, never guess an action
+                what = (" और " if lang == "hi" else " and ").join(w(ch, lang) for ch in named)
+                self._ask_clarify(r, lang, "channels_dir", nlu, t("card_controls_on_off", lang, what=what))
+            elif not unsupported:
                 self._ask_clarify(r, lang, "channels", nlu, t("card_controls_which", lang))
             return
         if c["status"] != "ACTIVE":
@@ -975,6 +1080,18 @@ class Conversation:
     async def _confirm_turn(self, text: str, dtmf: str | None, lang: str) -> Reply:
         r = Reply(lang=lang)
         from app.core.nlu_rules import WHICH_CARD, _has, norm, parse
+        d0 = self.conf_desc or {}
+        if not dtmf and d0.get("tool") in ("block_card", "unblock_card"):
+            kind = self._card_correction(text, d0["params"].get("kind"))
+            if kind:   # "no wait, the credit card": not a "no" - redo the same action for the corrected card
+                self.policy.confirm(self.conf.token, "no")
+                self.conf, self.stage = None, "normal"
+                audit.log(self.call_id, "clarification", {"correction": "card_kind", "to": kind, "stage": "confirm"})
+                ent = {"card_kind": kind, "corrected": True}
+                if d0["tool"] == "block_card":
+                    ent["block_mode"] = d0["params"].get("mode")
+                r.texts.append(t("correction_card", lang, kind=w(kind, lang)))
+                return await self._run_goal(NLUResult("card_block" if d0["tool"] == "block_card" else "card_unblock", 0.9, ent), lang, r)
         asks_which = bool(text) and _has(norm(text), *WHICH_CARD)
         ans = {"1": "yes", "2": "no"}.get(dtmf or "") or (None if asks_which else yes_no(text))
         if ans is None:
@@ -1023,6 +1140,8 @@ class Conversation:
             reason = res.get("reason")
             if reason == "already_permanently_blocked":
                 r.texts.append(t("already_perm_blocked", lang, kind=w(params.get("kind", "debit"), lang), last4=d["last4"]))
+            elif reason == "already_temporarily_blocked":   # e.g. blocked a moment ago from another call on the same number
+                r.texts.append(t("already_temp_blocked", lang, kind=w(params.get("kind", "debit"), lang), last4=d["last4"]))
             else:
                 r.texts.append(t("action_failed", lang))
                 self._offer_transfer(r, "cards", f"action_{reason}")
@@ -1047,6 +1166,9 @@ class Conversation:
         elif d["tool"] == "unblock_card":
             r.texts += [t("unblock_done", lang, kind=w(params["kind"], lang), last4=d["last4"]), t("anything_else", lang)]
             self.open_items.append({"type": "card_unblocked", "status": "closed"})
+            ci = self.continuity_item or {}
+            if ci.get("type") == "card_blocked_temporary" and ci.get("last4") == d["last4"]:
+                self._close_continuity("resolved", "card unblocked")
             self.stage, self.offer = "offer", {"kind": "anything_else"}
         else:
             done = f" {w('and', lang)} ".join(f"{w(k, lang)} {w('enabled_done' if v else 'disabled_done', lang)}" for k, v in params["changes"].items())
@@ -1081,6 +1203,8 @@ class Conversation:
             return bool(_block_mode(tt))
         if kind == "channels":
             return bool(_channels(tt)[0])
+        if kind == "channels_dir":
+            return _on_off(tt) is not None
         return False
 
     async def _clarify_answer(self, text: str, nlu: NLUResult, lang: str) -> Reply:
@@ -1117,6 +1241,17 @@ class Conversation:
             if not m:
                 return Reply(lang=lang, texts=[t("which_block_mode", lang)])
             e["block_mode"] = m
+        elif c["kind"] == "channels_dir":
+            ch, _ = _channels(tt)
+            if not ch:
+                d = _on_off(tt)
+                if d is None:
+                    named = goal.entities.get("named_channels") or []
+                    what = (" और " if lang == "hi" else " and ").join(w(x, lang) for x in named)
+                    return Reply(lang=lang, texts=[t("card_controls_on_off", lang, what=what)])
+                ch = {x: d for x in goal.entities.get("named_channels") or []}
+            e["changes"] = ch
+            e.pop("named_channels", None)
         elif c["kind"] == "channels":
             ch, uns = _channels(tt)
             if not ch:
@@ -1132,6 +1267,10 @@ class Conversation:
         self.stage, self.offer = "normal", None
         if st == "continuity_q":
             item = self.continuity_item or {}
+            if ans == "no":
+                self._close_continuity("dismissed", "caller said it is not about that")
+            else:   # same issue: stays open, so the next call can follow up again unless it gets settled now
+                audit.log(self.call_id, "continuity", {"answer": "yes", "item_type": item.get("type")})
             if ans == "yes":
                 if item.get("type") == "card_blocked_temporary":
                     g = NLUResult("card_unblock", 0.8, {"card_kind": item.get("card_kind")})
@@ -1195,7 +1334,39 @@ class Conversation:
                 return NLUResult("kb_question", nlu.confidence, {}, source=nlu.source, kb_query=text)
         if nlu.intent == "account_info" and a == "min_balance" and re.search(r"return|interest|ब्याज|\brate\b|रिटर्न|इंटरेस्ट", n):
             return NLUResult("kb_question", nlu.confidence, {}, source=nlu.source, kb_query=text)
+        # "What is the FD rate for senior citizens for 3 years?" is about the bank's rates, not the caller's
+        # deposit: answer from the rates sheet, never ask for verification
+        if nlu.intent in ("fd_info", "account_info", "loan_info") and re.search(RATE_WORDS, n) and not re.search(OWN_WORDS, n):
+            return NLUResult("kb_question", nlu.confidence, {}, source=nlu.source, kb_query=text)
+        # "Tell me about the gold loan" names a loan product without asking about the caller's own loan
+        if nlu.intent == "loan_info" and re.search(r"\b(gold|home|personal|car|vehicle|business|micro|two wheeler)\s+loan|गोल्ड लोन|होम लोन|पर्सनल लोन", n) \
+                and not re.search(OWN_WORDS, n) and not re.search(
+                    r"\bemi\b|ईएमआई|outstanding|baaki|baki|बाकी|बकाया|\bdue\b|ड्यू|paid|tenure left|kitni (emi|kisht)|closure|foreclos", n):
+            return NLUResult("kb_question", nlu.confidence, {}, source=nlu.source, kb_query=text)
         return nlu
+
+    def _rate_followup(self, text: str, nlu: NLUResult) -> str | None:
+        """'and for 5 years?' / 'what about normal customers?' / 'aur 2 saal ka?' right after a rates answer:
+        the previous question with only the changed detail (tenure, senior or not) swapped in."""
+        prev = self.ctx.get("last_kb_question")
+        if not prev or self.ctx.get("last_topic") != "kb" or nlu.intent not in ("unknown", "kb_question", "fd_info", "account_info", "loan_info", "selection"):
+            return None
+        n = norm(text)
+        if len(n.split()) > 9 or re.search(OWN_WORDS, n) or kb.snap_product(text) or not re.search(RATE_WORDS, norm(prev)):
+            return None
+        tenure = kb.TENURE_RE.search(n)
+        senior = re.search(r"senior|सीनियर|60\+|retired|बुजुर्ग", n)
+        regular = re.search(r"normal|regular|general|non.?senior|सामान्य|नॉर्मल|रेगुलर|आम|others?\b|everyone", n)
+        if not (tenure or senior or regular):
+            return None
+        q = prev
+        if tenure:
+            q = re.sub(r"\b(for|of|के लिए)\s*(?=[?।]|$)", "", kb.TENURE_RE.sub("", q).strip()).strip(" ?") + f" for {tenure.group(0)}"
+        if senior or regular:
+            q = re.sub(r"(for |के लिए )?(senior citizens?|सीनियर सिटीज़न|सीनियर सिटिजन|senior)( के लिए)?", "", q, flags=re.I)
+            if senior:
+                q += " for senior citizens"
+        return re.sub(r"\s+", " ", q).strip()
 
     @staticmethod
     def _own_card_fee_question(text: str) -> bool:
@@ -1211,7 +1382,11 @@ class Conversation:
         prev = self.ctx.get("last_kb_question")
         n = norm(text)
         topic_words = r"saving|सेविंग|account|अकाउंट|\bfd\b|एफडी|fixed|deposit|loan|लोन|card|कार्ड|insurance|बीमा|mutual|fund"
-        if prev and len(n.split()) <= 9 and not kb.snap_product(text) and not re.search(topic_words, n):
+        # only a real follow-up inherits ("and how much interest?", "what about 2 years?", "is it taxable?"); a new
+        # full question about something unknown ("documents for a personal drone?") must not become the last topic's
+        follow_up = re.match(r"(and|aur|also|what about|how about|toh|to|phir|उसका|उस|इसका|इस|और)\b", n) or \
+            re.search(r"\b(it|its|that|this|those|उसका|उसकी|उसमें|इसका|इसमें|वो|वह)\b", n) or len(n.split()) <= 4
+        if prev and follow_up and len(n.split()) <= 9 and not kb.snap_product(text) and not re.search(topic_words, n):
             return prev + " " + text
         return text
 
@@ -1284,7 +1459,14 @@ class Conversation:
         r.actions.append({"type": "transfer", "handoff_id": hid, "department": dept_key, "context": ctx})
         return r
 
-    def _close(self, r: Reply, lang: str) -> Reply:
+    def _close(self, r: Reply, lang: str, text: str = "") -> Reply:
+        score = _rating(text, in_csat=False) if text else None
+        if score and not self.csat_asked:
+            # "nothing more, I'm giving you a rating of 5": the rating came with the goodbye, so don't ask for it
+            self.csat_asked = True
+            audit.update_call(self.call_id, csat=int(score))
+            audit.log(self.call_id, "csat", {"score": int(score), "given_with": "goodbye"})
+            r.texts.append(t("csat_thanks", lang))
         if not self.csat_asked:
             self.csat_asked = True
             self.stage = "csat"
@@ -1295,18 +1477,29 @@ class Conversation:
         r.end_call = True
         return r
 
+    def _csat_retry(self, lang: str) -> Reply:
+        """The rating wasn't caught: ask once more (keypad suggested), then say goodbye without one."""
+        r = Reply(lang=lang)
+        if getattr(self, "csat_retried", False):
+            r.texts.append(t("goodbye", lang, bank=settings.bank_name))
+            r.end_call = True
+            self.stage = "ended"
+            return r
+        self.csat_retried = True
+        self.stage = "csat"
+        r.texts.append(t("csat_retry", lang))
+        r.expect = "csat"
+        return r
+
     def _csat_turn(self, text: str, dtmf: str | None, lang: str) -> Reply:
         r = Reply(lang=lang)
-        d = (dtmf or extract_digits(text or ""))[:1]
-        if not d:
-            for word, val in (("five", "5"), ("पाँच", "5"), ("पांच", "5"), ("four", "4"), ("चार", "4"), ("three", "3"), ("तीन", "3"), ("two", "2"), ("दो", "2"), ("one", "1"), ("एक", "1")):
-                if word in (text or "").lower():
-                    d = val
-                    break
+        d = (dtmf or "")[:1] or _rating(text or "", in_csat=True) or ""
         if d and d in "12345":
             audit.update_call(self.call_id, csat=int(d))
             audit.log(self.call_id, "csat", {"score": int(d)})
             r.texts.append(t("csat_thanks", lang))
+        elif text and not _closing(text) and not getattr(self, "csat_retried", False):
+            return self._csat_retry(lang)
         r.texts.append(t("goodbye", lang, bank=settings.bank_name))
         r.end_call = True
         self.stage = "ended"
@@ -1353,3 +1546,69 @@ class Conversation:
             parts.append("Open need: " + self.unresolved)
         parts.append("Outcome: " + outcome)
         return ". ".join(parts)
+
+
+# ---- call rating (CSAT) ----------------------------------------------------------------------
+_RATING_WORDS = (("5", r"\b(five|paanch|panch)\b|पाँच|पांच"), ("4", r"\b(four|chaar|char)\b|चार"),
+                 ("3", r"\b(three|teen)\b|तीन"), ("2", r"\b(two)\b|दो"), ("1", r"\b(one|ek)\b|एक"))
+# what Whisper writes for a spoken "four" / "two" when it has no context: only trusted as a rating in the rating step
+_RATING_SOUNDALIKE = (("4", r"\b(for|fore|far|får|fourth)\b"), ("2", r"\b(to|too)\b"),
+                      ("5", r"\b(pa+n?ch\w*|pa+ts?|p[aá]tio|punch|पंच|पच)\b"))   # "पाँच" as Whisper writes it in English
+_RATING_CTX = re.compile(r"\b(rating|rate|rated|give|giving|gave|score|out of|stars?)\b|रेटिंग|नंबर|दूंगा|दूँगा|दूंगी|दूँगी|देता|देती|दे रह", re.I)
+
+
+def _rating(text: str, in_csat: bool) -> str | None:
+    """A 1-5 rating in what the caller said, or None. In the rating step a short answer is enough
+    ("four", "5", "for, I'll give you a for"); anywhere else it needs rating words ("I'm giving you a rating of 5")."""
+    s = norm(text)
+    if not s:
+        return None
+    ctx = bool(_RATING_CTX.search(s))
+    # without rating words, only a bare answer counts: "four", "5", "for, for" (not "ek minute", "talk to agent")
+    bare = {"a", "an", "it", "is", "maybe", "um", "uhh", "hmm", "ok", "okay", "and", "out", "of", "ji", "जी", "मैं"}
+    nums = {"1", "2", "3", "4", "5", "one", "two", "three", "four", "five", "ek", "teen", "chaar", "char", "paanch", "panch",
+            "for", "fore", "far", "får", "to", "too", "एक", "दो", "तीन", "चार", "पाँच", "पांच"}
+    toks = re.findall(r"[\wåáऀ-ॿ]+", s)
+    sound = [pat for _, pat in _RATING_SOUNDALIKE]
+    short = bool(toks) and len(toks) <= 4 and all(w in nums or w in bare or any(re.fullmatch(p.replace("\\b", ""), w) for p in sound) for w in toks)
+    if not (ctx or in_csat):
+        return None
+    if ctx or short:   # the first number said wins: "four out of five" is 4
+        found = [(m.start(), m.group(1)) for m in re.finditer(r"(?<!\d)([1-5])(?!\d)", s)]
+        found += [(m.start(), val) for val, pat in _RATING_WORDS for m in re.finditer(pat, s)]
+        if found:
+            return min(found)[1]
+    if in_csat:
+        for val, pat in _RATING_SOUNDALIKE:
+            if re.search(pat, s) and (ctx or short) and not re.search(r"\b(card|account|loan|balance|block|transfer)\b", s):
+                return val
+    return None
+
+
+CSAT_EXIT = PERSONAL | {"kb_question", "card_block", "card_unblock", "card_controls"}
+
+
+def _closing(text: str, intent: str | None = None) -> bool:
+    """A goodbye / thanks / "no" (as opposed to unclear speech)."""
+    return intent in ("thanks", "goodbye", "no", "yes", "cancel") or bool(re.search(
+        r"\b(bye|thank|thanks|that'?s all|nothing|no|nahi|nahin|bas)\b|धन्यवाद|शुक्रिया|बस|नहीं|نہیں|شکریہ", norm(text)))
+
+
+def _only_language_request(text: str) -> bool:
+    """True when the sentence is just "please speak / tell me in Hindi" (nothing else asked)."""
+    from app.core.language import LANG_REQUEST_EN, LANG_REQUEST_HI
+    rest = LANG_REQUEST_EN.sub(" ", LANG_REQUEST_HI.sub(" ", text or ""))
+    filler = {"please", "plz", "can", "you", "could", "speak", "talk", "tell", "me", "explain", "say", "it", "that", "again", "in",
+              "bataiye", "bataiyе", "batao", "bolo", "boliye", "dijiye", "jaankari", "jankari", "baat", "kariye", "karo", "me", "mein",
+              "बताइए", "बताईए", "बताओ", "बोलिए", "बोलो", "दीजिए", "दीजिये", "जानकारी", "बात", "कीजिए", "करिए", "करो", "में", "मुझे",
+              "प्लीज़", "प्लीज", "ज़रा", "जरा", "और", "भी", "ji", "जी", "ok", "okay"}
+    words = [w for w in re.findall(r"[\w\u0900-\u097f]+", rest.lower())]
+    return len([w for w in words if w not in filler]) == 0
+
+
+def _on_off(tt: str) -> bool | None:
+    """"off" -> False, "on" -> True, unclear -> None (for "should I turn it off or on?")."""
+    from app.core.nlu_rules import DISABLE_W, ENABLE_W
+    off = bool(re.search(DISABLE_W, tt)) or bool(re.search(r"\b(off|band|bandh)\b|बंद|बन्द|रोक", tt))
+    on = bool(re.search(ENABLE_W, tt)) or bool(re.search(r"\b(on|chalu|chaalu)\b|चालू|खोल", tt))
+    return None if off == on else (not off)

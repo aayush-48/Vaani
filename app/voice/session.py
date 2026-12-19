@@ -41,6 +41,12 @@ ACK_MS = 700          # if the first clip of a reply isn't synthesised by then, 
 ACKS = {"en": ["Right.", "Okay.", "Got it."], "hi": ["जी।", "जी, ठीक है।"]}   # pre-synthesised at startup (app/main.py)
 NO_ACK_START = re.compile(r"^(sorry|i'm sorry|sure|thank|okay|right|got it|माफ़|माफ|जी|धन्यवाद|ठीक)", re.I)
 SESSIONS: dict[str, "CallSession"] = {}
+# said while the agent is still talking, these are listening noises, not a new request: the answer goes on
+BACKCHANNEL = re.compile(r"^(thank you( so much| very much)?|thanks|okay|ok|hmm+|mm+|uh huh|right|alright|achha|accha|acha|theek hai|thik hai|"
+                         r"shukriya|dhanyavaad|dhanyawad|धन्यवाद|शुक्रिया|अच्छा|ठीक है|हम्म|ओके)$", re.I)
+# asks the agent to carry on with what it was saying when it was cut off
+CONTINUE = re.compile(r"^((please|okay|ok|yes|haan|हाँ|हां)\s+)*(continue|go on|carry on|keep going|aage batao|aage bataiye|"
+                      r"आगे बताइए|आगे बताओ|आगे बोलिए|जारी रखिए)\b", re.I)   # used with a short-utterance check
 MONITOR_ONLY = {"event", "metrics"}     # internal detail: goes to the operations monitor, never to the caller's phone
 PHONE_ONLY = {"speak"}                  # browser-speech instructions: only the phone needs them
 
@@ -57,6 +63,7 @@ class CallSession:
         self.speaking_lang = "en"
         self.recent_agent_text: collections.deque[str] = collections.deque(maxlen=2)   # for echo detection
         self.interrupted: tuple[str, list[str]] | None = None   # (lang, remaining) after a barge-in
+        self.last_cut: tuple[str, list[str]] | None = None      # what the last cut-off reply still had to say ("continue")
         self.speak_task: asyncio.Task | None = None
         self.turn_lock = asyncio.Lock()
         self.human_ws: WebSocket | None = None
@@ -109,7 +116,14 @@ class CallSession:
     # ------------------------------------------------------------------ lifecycle
     async def start(self, ani: str | None, mode: str) -> None:
         self.conv = Conversation(self.llm, channel="voice" if mode == "voice" else "web_text", ani=ani)
+        # one SIM can't normally hold two calls: a second live call from the same number may be a spoofed caller ID.
+        # Each call still verifies on its own; this flags it for the operations console and the audit trail.
+        twins = [cid for cid, s in SESSIONS.items() if ani and getattr(s, "ani", None) == ani and not s.closed]
+        self.ani = ani
         SESSIONS[self.conv.call_id] = self
+        if twins:
+            audit.log(self.conv.call_id, "security", {"event": "concurrent_call_same_number", "other_calls": twins,
+                                                      "note": "another live call from this number; each call verifies separately"})
         loop = asyncio.get_running_loop()
         audit.subscribe(self.conv.call_id, lambda ev: loop.call_soon_threadsafe(asyncio.ensure_future, self.send({"type": "event", "event": ev})))
         audit.log(self.conv.call_id, "providers", {"stt": self.stt.name, "llm": self.llm.name if self.llm.available else "rules",
@@ -193,6 +207,7 @@ class CallSession:
     async def barge_in(self) -> None:
         remaining = [s for s in self.unplayed if s] + list(self.unsent)
         self.interrupted = (self.speaking_lang, remaining) if remaining else None
+        self.last_cut = self.interrupted or self.last_cut
         if self.speak_task and not self.speak_task.done():
             self.speak_task.cancel()
         self._clear_speech()
@@ -207,11 +222,24 @@ class CallSession:
             await self.send({"type": "notice", "text": "No speech-to-text provider configured: please type."})
             return
         try:
-            res = await self.stt.transcribe(pcm)
+            # the rating in a Hindi call is one Hindi word ("पाँच"), which Whisper alone tends to write as English ("Pachi")
+            hint = "hi" if self.conv.stage == "csat" and self.conv.lang.reply_lang == "hi" else None
+            res = await (self.stt.transcribe(pcm, language=hint) if hint else self.stt.transcribe(pcm))
         except Exception as e:  # noqa: BLE001
             audit.log(self.conv.call_id, "error", {"where": "stt", "error": repr(e)[:200]})
-            await self.speak(Reply(lang=self.conv.lang.reply_lang, texts=[t("not_understood", self.conv.lang.reply_lang)]))
+            lang = self.conv.lang.reply_lang
+            # the service refused or failed: say so (once per outage), not "I didn't catch that" over and over
+            err = repr(e)
+            busy = any(x in err for x in ("429", "Too Many", "Timeout", "500 ", "502 ", "503 ", "504 "))
+            self._stt_failures = getattr(self, "_stt_failures", 0) + 1
+            if busy or self._stt_failures >= 2:
+                # tell the caller once, then only every third failed attempt, so the line isn't a loop of apologies
+                if self._stt_failures == 1 or self._stt_failures % 3 == 0 or not busy and self._stt_failures == 2:
+                    await self.speak(Reply(lang=lang, texts=[t("stt_busy", lang)]))
+                return
+            await self.speak(Reply(lang=lang, texts=[t("not_understood", lang)]))
             return
+        self._stt_failures = 0
         text = res.text.strip()
         reason = looks_like_noise(res, len(pcm) / 32000, agent_text=" ".join(self.recent_agent_text))
         if reason:
@@ -220,6 +248,15 @@ class CallSession:
             await self.resume_interrupted()
             if not self.agent_speaking:
                 self._activity("listening")
+            return
+        bare = re.sub(r"[^\w\s\u0900-\u097f]", " ", text).strip().lower()
+        bare = re.sub(r"\s+", " ", bare)
+        talking = bool(self.speak_task and not self.speak_task.done()) or bool(self.unplayed) or bool(self.unsent)
+        if BACKCHANNEL.match(bare) and (talking or self.interrupted) and self.conv.stage not in ("confirm", "csat"):
+            # "thank you" / "okay" while the answer is still being read out: keep reading, don't start a new turn
+            audit.log(self.conv.call_id, "backchannel_ignored", {"text": text[:60], "agent_was": "speaking" if talking else "interrupted"})
+            await self.send({"type": "transcript", "role": "caller", "text": text, "lang": res.language, "stt_ms": res.latency_ms})
+            await self.resume_interrupted()
             return
         shown = "[sensitive input redacted]" if self.conv.stage in ("auth_otp",) and any(c.isdigit() for c in text) else text
         await self.send({"type": "transcript", "role": "caller", "text": shown, "lang": res.language, "stt_ms": res.latency_ms})
@@ -244,15 +281,35 @@ class CallSession:
                        stt_meta: dict | None = None, t_end: float | None = None, stt_ms: int = 0) -> None:
         if not self.conv:
             return
+        if (text or dtmf) and self.speak_task and not self.speak_task.done():
+            # the caller has moved on while the last answer is still being voiced: stop preparing it now,
+            # rather than making this turn wait until every remaining sentence has been synthesised
+            remaining = [x for x in self.unplayed if x] + list(self.unsent)
+            if remaining:
+                self.last_cut = (self.speaking_lang, remaining)
+            self.speak_task.cancel()
         async with self.turn_lock:
             t_end = t_end or time.perf_counter()
             self.interrupted = None
             self._activity("thinking")
             if self.speak_task and not self.speak_task.done() or self.unplayed:
+                remaining = [x for x in self.unplayed if x] + list(self.unsent)
+                if remaining:
+                    self.last_cut = (self.speaking_lang, remaining)
                 if self.speak_task:
                     self.speak_task.cancel()
                 self._clear_speech()
                 await self.send({"type": "stop_audio", "silent": True})
+            bare = re.sub(r"[^\w\s\u0900-\u097f]", " ", text or "").strip().lower()
+            if text and self.last_cut and CONTINUE.match(re.sub(r"\s+", " ", bare)) and len(bare.split()) <= 6:
+                # "continue": finish the answer that was cut off instead of treating it as a new question
+                lang, rest = self.last_cut
+                self.last_cut = None
+                audit.log(self.conv.call_id, "resumed", {"note": "caller asked to continue", "sentences": len(rest)})
+                first_audio_ms = await self.speak(Reply(lang=lang, texts=rest), t_end=t_end, announce=False)
+                audit.log(self.conv.call_id, "latency", {"stt_ms": stt_ms, "brain_ms": 0, "tts_first_ms": first_audio_ms.get("tts_ms"),
+                                                         "end_of_speech_to_first_audio_ms": first_audio_ms.get("e2e_ms"), "filler": False})
+                return
             brain = asyncio.create_task(self.conv.handle_turn(text=text, dtmf=dtmf, stt_lang=stt_lang, stt_meta=stt_meta))
             filler_sent = self._turn_filler = False
             done, _ = await asyncio.wait({brain}, timeout=FILLER_MS / 1000)
@@ -263,6 +320,7 @@ class CallSession:
             if self.tts.name == "none":
                 self._activity("listening")
             brain_ms = reply.meta.get("processing_ms", 0)
+            self.last_cut = None
             first_audio_ms = await self.speak(reply, t_end=t_end)
             metrics = {"stt_ms": stt_ms, "brain_ms": brain_ms, "tts_first_ms": first_audio_ms.get("tts_ms"),
                        "end_of_speech_to_first_audio_ms": first_audio_ms.get("e2e_ms"), "filler": filler_sent}

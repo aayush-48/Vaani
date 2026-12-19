@@ -57,7 +57,7 @@ class BaseSTT:
     def available(self) -> bool:
         return False
 
-    async def transcribe(self, pcm: bytes) -> STTResult:
+    async def transcribe(self, pcm: bytes, language: str | None = None) -> STTResult:
         return STTResult("", None, 0, provider=self.name)
 
 
@@ -72,10 +72,12 @@ class OpenAICompatSTT(BaseSTT):
         local = any(h in settings.stt_base_url for h in ("localhost", "127.0.0.1"))
         return bool(settings.stt_api_key or local)
 
-    async def transcribe(self, pcm: bytes) -> STTResult:
+    async def transcribe(self, pcm: bytes, language: str | None = None) -> STTResult:
         t0 = time.perf_counter()
         files = {"file": ("utterance.wav", pcm_to_wav(pcm), "audio/wav")}
         data = {"model": settings.stt_model, "response_format": "verbose_json", "prompt": PROMPT, "temperature": "0"}
+        if language:   # a hint for one-word answers ("पाँच") that Whisper otherwise writes as English words
+            data["language"] = language
         headers = {"Authorization": f"Bearer {settings.stt_api_key}"} if settings.stt_api_key else {}
         r = await self.client.post("/audio/transcriptions", files=files, data=data, headers=headers)
         r.raise_for_status()
@@ -101,7 +103,7 @@ class FasterWhisperSTT(BaseSTT):
     def available(self) -> bool:
         return True
 
-    async def transcribe(self, pcm: bytes) -> STTResult:
+    async def transcribe(self, pcm: bytes, language: str | None = None) -> STTResult:
         import numpy as np
         t0 = time.perf_counter()
         audio = np.frombuffer(pcm, dtype=np.int16).astype("float32") / 32768.0
@@ -128,7 +130,7 @@ class AWSTranscribeSTT(BaseSTT):
     def available(self) -> bool:
         return True
 
-    async def transcribe(self, pcm: bytes) -> STTResult:
+    async def transcribe(self, pcm: bytes, language: str | None = None) -> STTResult:
         from amazon_transcribe.client import TranscribeStreamingClient
         from amazon_transcribe.handlers import TranscriptResultStreamHandler
         t0 = time.perf_counter()
@@ -192,6 +194,14 @@ def looks_like_noise(res: STTResult, audio_seconds: float, agent_text: str = "")
         return "low_confidence_short"
     if res.avg_logprob is not None and res.avg_logprob < -1.3:
         return "low_confidence"
+    # Whisper on noise, room speech or echo can write fluent nonsense that loops one phrase
+    # ("I'm going to take care of the phone number" x4): repeated 3-word runs are the tell
+    ws = _words(text)
+    grams = [tuple(ws[i:i + 3]) for i in range(len(ws) - 2)]
+    if len(ws) >= 12 and grams and max(grams.count(g) for g in set(grams)) >= 3:
+        return "repetition_loop"
+    if res.avg_logprob is not None and res.avg_logprob < -1.0 and len(ws) >= 12 and len(set(ws)) / len(ws) < 0.6:
+        return "unsure_and_repetitive"
     # Whisper "transcribes" its own prompt when it hears noise
     if words >= 3 and overlap_ratio(text, PROMPT) >= 0.6 and len(set(_words(text)) & _PROMPT_WORDS) >= 3:
         return "prompt_echo"

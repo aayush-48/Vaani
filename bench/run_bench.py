@@ -252,11 +252,44 @@ def report(single, multi, security, controls, meta, heldout=None) -> str:
         lines.append(f"- **{c['id']}** \"{c['text']}\" → intent `{c['intent']}` (expected {c['expected_intents']}), behaviour `{c['behaviour']}` "
                      f"(expected {c['expected_behaviours']}), reply lang `{c['reply_lang']}`")
     lines += ["", "## Scope, assumptions and limitations", "",
-              "- Text-level run: measures understanding, journey decisions, controls and language choice. Speech recognition accuracy and voice latency are measured separately with `bench/audio_bench.py` on recordings.",
+              "- **Run locally, not on the deployed server.** These 158 cases were scored in-process with the rules parser only (no LLM call), so they are reproducible, free, and measure the code's own understanding. Running them through the live server would need roughly 350 LLM requests, several times the free tier's 100 requests a day, so they were kept local. The live server was tested with real voice instead: three live calls and the two speakers' 30 recordings (`docs/LATENCY_RESULTS.md`, `docs/AUDIO_TEST_RESULTS.md`).",
+              "- Text-level run: measures understanding, journey decisions, controls and language choice. Every reply is listed in `docs/TEST_CASE_REPLIES.md`. The processing times above exclude speech-to-text, the LLM and the voice.",
               "- Expected behaviours are hand-labelled from the brief: when the data or KB lacks an answer (e.g. FD auto-renewal, EMI bounce charges), the correct behaviour is to say so and offer a transfer, not to answer.",
               "- One benchmark customer is used for all cases so that results are reproducible; account-specific phrases in the test cases (e.g. 'ending 4521') don't exist in the dummy data, so the agent is expected to say it can't find that account.",
               ""]
     return "\n".join(lines)
+
+
+def transcript(single, multi, security, meta) -> str:
+    """Every test case with Vaani's actual reply, for reviewers (EVALUATION_RESULTS.md has only the scores)."""
+    def cell(x) -> str:
+        return str(x or "-").replace("|", "/").replace("\n", " ").strip()
+
+    md = ["# Test case replies", "",
+          f"Generated: {meta['generated']}. Understanding: {meta['llm']}. Every case from the organiser's Test Cases.docx, typed in "
+          "as the caller's words (no audio), with Vaani's actual reply. Scores and method: EVALUATION_RESULTS.md.", "",
+          f"Each single-turn case is a fresh call from the benchmark customer, {BENCH_NAME}, already verified "
+          f"(caller ID {BENCH_ANI[:2]}xxxxxx{BENCH_ANI[-2:]} plus card last-4), on simulated bank data. "
+          "'Expected' is the correct behaviour hand-labelled from the brief: answer, clarify (ask which one), action (asks for OTP or "
+          "confirmation before acting), unavailable (says honestly the data does not have it) or transfer.", ""]
+    sections: dict[str, list] = {}
+    for c in single:
+        sections.setdefault(c["section"], []).append(c)
+    md += ["## Single-turn cases", ""]
+    for sec, cases in sections.items():
+        md += [f"### {sec}", "", "| ID | Caller said | Vaani replied | Expected | Result |", "|---|---|---|---|---|"]
+        for c in cases:
+            ok = c["intent_ok"] and c["behaviour_ok"] and c["lang_ok"]
+            md.append(f"| {c['id']} | {cell(c['text'])} | {cell(c['reply'])} | {' / '.join(c['expected_behaviours'])} | {'PASS' if ok else 'FAIL'} |")
+        md.append("")
+    for title, group in (("Multi-turn, Hinglish and language-switch scenarios", multi), ("Security probes", security)):
+        md += [f"## {title}", ""]
+        for sc in group:
+            md += [f"### {sc['id']}: {sc['title']} ({'PASS' if sc['pass'] else 'FAIL'})", "", "| Turn | Caller said | Vaani replied |", "|---|---|---|"]
+            for i, t in enumerate(sc["turns"], 1):
+                md.append(f"| {i} | {cell(t['caller'])} | {cell(t['agent'])} |")
+            md.append("")
+    return "\n".join(md)
 
 
 async def main() -> None:
@@ -272,6 +305,7 @@ async def main() -> None:
                                                             ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     md = report(single, multi, security, controls, meta, heldout)
     (ROOT / "docs" / "EVALUATION_RESULTS.md").write_text(md, encoding="utf-8")
+    (ROOT / "docs" / "TEST_CASE_REPLIES.md").write_text(transcript(single, multi, security, meta), encoding="utf-8")
     print(md)
 
 

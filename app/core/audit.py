@@ -14,7 +14,7 @@ import re
 import sqlite3
 import threading
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from app.config import settings
@@ -201,10 +201,28 @@ def save_memory(cif: str, call_id: str, summary: str, open_items: list[dict], ou
                     (cif, call_id, datetime.now().isoformat(timespec="seconds"), summary, _json(open_items), outcome, language))
 
 
-def recent_memory(cif: str, limit: int = 5) -> list[dict[str, Any]]:
+def recent_memory(cif: str, limit: int = 5, days: int | None = None) -> list[dict[str, Any]]:
+    """The caller's last `limit` calls, newest first; with `days`, only calls from that many days back."""
     with _conn() as con:
-        rows = con.execute("SELECT * FROM caller_memory WHERE cif=? ORDER BY created_at DESC LIMIT ?", (cif, limit)).fetchall()
+        if days is None:
+            rows = con.execute("SELECT * FROM caller_memory WHERE cif=? ORDER BY created_at DESC LIMIT ?", (cif, limit)).fetchall()
+        else:
+            since = (datetime.now() - timedelta(days=days)).isoformat(timespec="seconds")
+            rows = con.execute("SELECT * FROM caller_memory WHERE cif=? AND created_at >= ? ORDER BY created_at DESC LIMIT ?",
+                               (cif, since, limit)).fetchall()
     return [{**dict(r), "open_items": json.loads(r["open_items"] or "[]")} for r in rows]
+
+
+def set_memory_item_status(call_id: str, index: int, status: str) -> None:
+    """Close one open issue of an earlier call (e.g. 'dismissed' when the caller says it's not why they're calling)."""
+    with _conn() as con:
+        row = con.execute("SELECT id, open_items FROM caller_memory WHERE call_id=?", (call_id,)).fetchone()
+        if not row:
+            return
+        items = json.loads(row["open_items"] or "[]")
+        if 0 <= index < len(items):
+            items[index]["status"] = status
+            con.execute("UPDATE caller_memory SET open_items=? WHERE id=?", (_json(items), row["id"]))
 
 
 # ---------------------------------------------------------------------------

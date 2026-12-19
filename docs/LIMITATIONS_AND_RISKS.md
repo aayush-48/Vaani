@@ -6,9 +6,11 @@
   test cases because it was developed against them, but only about two-thirds (67.5%) on 40 held-out paraphrases
   (see `docs/EVALUATION_RESULTS.md`). Run with the LLM enabled for real calls, and re-run the benchmark
   with it before quoting accuracy.
-- **Speech recognition was not measured in this build environment** (no model access). Run
-  `python -m bench.audio_bench` with your configured STT; the recordings mix both speakers, so WER is
-  against the whole-call transcript and Hindi WER is approximate (cross-script normalisation).
+- **Real-voice evidence is small.** 30 clips from two speakers, all in one ordinary room
+  (`docs/AUDIO_TEST_RESULTS.md`): 97% handled correctly, word error rate 3% English and 34% Hindi (mostly
+  spelling and script differences). Background noise and other accents were not measured; Whisper sometimes
+  writes Hindi speech in Urdu script, which the LLM still understands but which looks odd in transcripts.
+  The three organiser recordings mix both speakers, so `bench/audio_bench.py` WER on them is whole-call and approximate.
 - **Latency figures in the text benchmark exclude STT and TTS.** Real end-to-end turn latency (caller stops
   speaking → first audio) is shown per turn in the operations console (`/monitor`) and logged as `latency` events; it depends
   on the providers and network.
@@ -25,6 +27,10 @@
   simulated DB and can be reset from the operations console.
 - **Hindi fallback answers:** without an LLM, some knowledge-base answers (product benefits) are read from
   the English KB text with a Hindi preface.
+- **Data at rest is not encrypted by the app.** The simulated bank, audit log and caller memory are local
+  SQLite files. Traffic is HTTPS on Cloud Run, secrets are in Secret Manager, numbers are masked in logs and the
+  console, and OTP digits never reach logs or the LLM. A bank deployment would use an encrypted managed database
+  and key management.
 - **Single process.** Sessions live in memory; horizontal scaling needs a shared session/handoff store and
   a media server (e.g. LiveKit) for many concurrent calls.
 
@@ -37,6 +43,7 @@
 | Prompt injection / social engineering | injection and third-party requests refused and logged; KB text is passed as data with an instruction to ignore embedded instructions |
 | Credential exposure | OTP only via keypad; spoken OTPs refused and redacted; secrets never logged; PIN/CVV/password never requested |
 | Wrong person on a shared phone | caller ID alone never unlocks data; name + last-4 required; OTP required when the number doesn't match |
+| Bank system hangs | lookups time out after 6 s (`BANK_TIMEOUT_S`) into "I won't guess: retry or connect you?"; a filler plays while waiting |
 | Backend failure mid-action | nothing is claimed without a verified post-state; the caller is offered retry or transfer |
 | Audit tampering | per-call SHA-256 hash chain, verified in the audit viewer |
 | Over-retention | caller memory stores structured summaries and open items, not transcripts |

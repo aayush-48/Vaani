@@ -66,3 +66,13 @@ desktop.ini
 
 # TTS clips generated at image build (scripts/warm_kokoro.py)
 data/tts_cache.pkl
+
+# real-voice test recordings (personal voices: keep out of the repo); manifest.csv stays
+bench/recordings/*
+!bench/recordings/manifest.csv
+bench/audio_script_results.json
+
+# local-only notes (not for the submission)
+docs/DATA_AND_KB_FINDINGS.md
+docs/AWS_MIGRATION.md
+docs/DEMO_SCRIPT.md

@@ -41,6 +41,10 @@ T: dict[str, dict[str, str]] = {
         "en": "Before you go, how would you rate this call on a scale of 1 to 5? You can say it or press a key.",
         "hi": "जाने से पहले, इस कॉल को 1 से 5 के बीच कितनी रेटिंग देंगे? आप बोल सकते हैं या कोई बटन दबा सकते हैं।",
     },
+    "csat_retry": {
+        "en": "Sorry, I didn't catch the rating. Please press a number from 1 to 5 on the keypad, or say it once more.",
+        "hi": "माफ़ कीजिए, रेटिंग समझ नहीं आई। कृपया 1 से 5 के बीच कोई नंबर कीपैड पर दबाइए, या एक बार फिर बोलिए।",
+    },
     "csat_thanks": {"en": "Thank you for your feedback.", "hi": "आपके फीडबैक के लिए धन्यवाद।"},
     "welcome_back": {"en": "You're welcome.", "hi": "जी, कोई बात नहीं।"},
 
@@ -96,6 +100,10 @@ T: dict[str, dict[str, str]] = {
         "hi": "माफ़ कीजिए, आपकी पहचान वेरिफ़ाई नहीं हो पाई, इसलिए मैं इस कॉल पर अकाउंट की जानकारी नहीं दे सकती। मैं आपको एग्ज़ीक्यूटिव से जोड़ सकती हूँ या जनरल सवालों के जवाब दे सकती हूँ।",
     },
     "auth_ok": {"en": "Thank you, {name}, you're verified.", "hi": "धन्यवाद {name} जी, आपकी वेरिफ़िकेशन हो गई है।"},
+    "correction_card": {
+        "en": "Okay, the {kind} card.",
+        "hi": "ठीक है, {kind} कार्ड।",
+    },
     "otp_sent": {
         "en": "For your security, I've sent a one-time password to your registered mobile number. Please type it on the keypad. Please don't say it aloud.",
         "hi": "आपकी सुरक्षा के लिए, मैंने आपके रजिस्टर्ड मोबाइल नंबर पर एक OTP भेजा है। कृपया उसे कीपैड पर टाइप कीजिए, बोलकर मत बताइए।",
@@ -327,6 +335,14 @@ T: dict[str, dict[str, str]] = {
         "en": "I'm sorry, the request didn't go through, so nothing has been changed on your card. Shall I try again or connect you to the cards team?",
         "hi": "माफ़ कीजिए, रिक्वेस्ट पूरी नहीं हो पाई, इसलिए आपके कार्ड में कोई बदलाव नहीं हुआ है। क्या मैं दोबारा कोशिश करूँ या आपको कार्ड्स टीम से जोड़ूँ?",
     },
+    "stt_busy": {
+        "en": "I'm sorry, our speech service is busy right now, so I can't hear you properly. Please try again in a moment, or press 0 on the keypad to talk to an executive.",
+        "hi": "माफ़ कीजिए, अभी हमारी स्पीच सर्विस व्यस्त है, इसलिए मैं आपको ठीक से सुन नहीं पा रही। कृपया थोड़ी देर में फिर से बोलिए, या एग्ज़ीक्यूटिव से बात करने के लिए कीपैड पर 0 दबाइए।",
+    },
+    "already_temp_blocked": {
+        "en": "Your {kind} card ending {last4} is already temporarily blocked, so nothing more is needed. If you'd like, I can block it permanently instead.",
+        "hi": "आपका {kind} कार्ड, एंडिंग {last4}, पहले से टेम्पररी ब्लॉक है, इसलिए कुछ और करने की ज़रूरत नहीं है। आप चाहें तो मैं इसे परमानेंट ब्लॉक कर सकती हूँ।",
+    },
     "already_perm_blocked": {
         "en": "Your {kind} card ending {last4} is already permanently blocked.",
         "hi": "आपका {kind} कार्ड, एंडिंग {last4}, पहले से परमानेंट ब्लॉक है।",
@@ -355,6 +371,10 @@ T: dict[str, dict[str, str]] = {
     "card_blocked_cant_change": {
         "en": "Your debit card is blocked right now, so its settings can't be changed until it's unblocked.",
         "hi": "आपका डेबिट कार्ड अभी ब्लॉक है, इसलिए अनब्लॉक होने तक इसकी सेटिंग्स नहीं बदली जा सकतीं।",
+    },
+    "card_controls_on_off": {
+        "en": "Just to be sure: should I turn {what} off, or on?",
+        "hi": "बस पक्का कर लूँ: {what} बंद करूँ, या चालू?",
     },
     "card_controls_which": {
         "en": "Which would you like to change: online transactions, shop payments or ATM withdrawals?",
@@ -416,7 +436,7 @@ T: dict[str, dict[str, str]] = {
                         "hi": "सबसे ज़्यादा {rate} सालाना ब्याज के लिए {amount} या उससे ज़्यादा बैलेंस रखना होता है। ज़्यादा रेट उस स्लैब से ऊपर के बैलेंस पर लगता है।"},
     "savings_offer_other": {"en": "Shall I tell you the rates for the other balance slabs?", "hi": "क्या मैं बाकी बैलेंस स्लैब के रेट भी बता दूँ?"},
     "savings_slabs_all": {"en": "Sure. For balances {slabs}; and {last}.", "hi": "जी, {slabs}; और {last}।"},
-    "rates_as_of": {"en": "These rates are effective from 23 April 2026.", "hi": "ये रेट 23 अप्रैल 2026 से लागू हैं।"},
+    "rates_as_of": {"en": "These are the current rates, in effect since 23 April 2026.", "hi": "ये मौजूदा रेट हैं, जो 23 अप्रैल 2026 से लागू हैं।"},
 
     # ---- escalation -----------------------------------------------------------------------------------
     "transfer": {

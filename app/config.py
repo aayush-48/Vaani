@@ -53,6 +53,7 @@ class Settings:
     llm_api_key: str = _env("LLM_API_KEY", "")
     llm_model: str = _env("LLM_MODEL", "openai/gpt-oss-20b")
     llm_timeout_s: float = float(_env("LLM_TIMEOUT_S", "8"))
+    bank_timeout_s: float = float(_env("BANK_TIMEOUT_S", "6"))   # a bank lookup slower than this is treated as unavailable
     bedrock_model: str = _env("BEDROCK_MODEL", "openai.gpt-oss-20b-1:0")
 
     # ---- STT ------------------------------------------------------------------
@@ -74,6 +75,7 @@ class Settings:
     vad_aggressiveness: int = int(_env("VAD_AGGRESSIVENESS", "2"))
     end_silence_ms: int = int(_env("END_SILENCE_MS", "700"))
     # caller must talk over the agent for this long, above this loudness (PCM16 RMS), to interrupt it
+    continuity_days: int = int(_env("CONTINUITY_DAYS", "7"))   # repeat caller: follow up issues from calls this recent
     barge_in_ms: int = int(_env("BARGE_IN_MS", "400"))
     barge_in_rms: float = float(_env("BARGE_IN_RMS", "1000"))
 

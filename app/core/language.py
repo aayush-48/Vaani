@@ -25,9 +25,10 @@ kar karo kardo karna karke kariye kijiye dijiye dijie batao bataiye bata batana 
 raha rahi rahe sakta sakti sakte gaya gayi gaye wala wali wale ka ki ke se mein ko lekin magar aur
 paisa paise rupaye rupay rupees_hi khata khatam band chalu kato kata kat katna hoga hogi diya diye liya liye
 yeh ye woh wo isme usme iska uska bhai didi madam sahab zara thoda jaldi turant pehle baad
+dono donon donoka donoki donokki batado bataye bataiye bataiyе dedo dijiye kardo kardijiye boliye bolo aayi aaya kate
 """.split())
 EN_ONLY_SHORT = {"ok", "okay", "yes", "no", "yeah", "yep", "nope", "sure", "thanks", "thank", "you", "please", "hello", "hi"}
-LANG_REQUEST_HI = re.compile(r"(hindi\s*(me|mein|main)|हिंदी\s*में|in hindi|हिन्दी\s*में)", re.I)
+LANG_REQUEST_HI = re.compile(r"(hindi\s*(me|mein|main|में)|हिंदी\s*में|in hindi|हिन्दी\s*में)", re.I)
 LANG_REQUEST_EN = re.compile(r"(in english|english\s*(me|mein|main)|अंग्रेज़ी में|इंग्लिश में|speak english)", re.I)
 
 

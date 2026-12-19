@@ -1,6 +1,6 @@
 # Evaluation results
 
-Generated: 2026-12-18 14:31  
+Generated: 2026-12-20 00:06  
 LLM provider: **none (rules only)** (model `-`); STT/TTS are not exercised in this text-level run.  
 Benchmark customer: Kunjesh Mishra (simulated data). Simulated bank date: 2026-12-31.
 
@@ -12,7 +12,7 @@ Benchmark customer: Kunjesh Mishra (simulated data). Simulated bank date: 2026-1
 | Correct behaviour (answer / clarify / act / unavailable / transfer) | 100.0% | 100.0% | 100.0% |
 | Replied in caller's language | 100.0% | 100.0% | 100.0% |
 
-Cases: 158. Agent processing time per turn (excludes STT/TTS): p50 67 ms, p95 157 ms.
+Cases: 158. Agent processing time per turn (excludes STT/TTS): p50 98 ms, p95 182 ms.
 
 ### By journey
 
@@ -33,12 +33,12 @@ The rule parser was developed against the organiser's cases above, so those numb
 
 | Language | Cases | Intent accuracy | Replied in caller's language |
 |---|---|---|---|
-| en | 20 | 55.0% | 100.0% |
+| en | 20 | 65.0% | 100.0% |
 | hi | 10 | 80.0% | 100.0% |
-| hinglish | 10 | 80.0% | 100.0% |
-| **all** | 40 | 67.5% | 100.0% |
+| hinglish | 10 | 90.0% | 100.0% |
+| **all** | 40 | 75.0% | 100.0% |
 
-Misses: "Could you check what's sitting in my savings right now?" → `unknown`/en; "What's left in my account after today's payment?" → `kb_question`/en; "What rate is my deposit earning?" → `kb_question`/en; "What date does my next instalment go out?" → `unknown`/en; "What's my card bill this month?" → `kb_question`/en; "Someone stole my wallet with my debit card in it, please stop the card." → `debit_card_info`/en; "Did my salary come in this month?" → `selection`/en; "There's a debit I never made, what do I do?" → `selection`/en; "Which savings account has no minimum balance?" → `balance`/en; "मुझे किसी अधिकारी से बात करनी है।" → `unknown`/hi; "मेरे सारे खातों और FD का कुल हिसाब बताइए।" → `fd_info`/hi; "Kal kitne paise kate the mere account se?" → `balance`/hi; "Zero balance account kaunsa hai aapke paas?" → `balance`/hi
+Misses: "Could you check what's sitting in my savings right now?" → `unknown`/en; "What's left in my account after today's payment?" → `kb_question`/en; "What rate is my deposit earning?" → `kb_question`/en; "What date does my next instalment go out?" → `unknown`/en; "What's my card bill this month?" → `kb_question`/en; "Someone stole my wallet with my debit card in it, please stop the card." → `debit_card_info`/en; "There's a debit I never made, what do I do?" → `selection`/en; "मुझे किसी अधिकारी से बात करनी है।" → `unknown`/hi; "मेरे सारे खातों और FD का कुल हिसाब बताइए।" → `fd_info`/hi; "Zero balance account kaunsa hai aapke paas?" → `balance`/hi
 
 ## Multi-turn, Hinglish and language-switch scenarios
 
@@ -86,6 +86,7 @@ Misses: "Could you check what's sitting in my savings right now?" → `unknown`/
 
 ## Scope, assumptions and limitations
 
-- Text-level run: measures understanding, journey decisions, controls and language choice. Speech recognition accuracy and voice latency are measured separately with `bench/audio_bench.py` on recordings.
+- **Run locally, not on the deployed server.** These 158 cases were scored in-process with the rules parser only (no LLM call), so they are reproducible, free, and measure the code's own understanding. Running them through the live server would need roughly 350 LLM requests, several times the free tier's 100 requests a day, so they were kept local. The live server was tested with real voice instead: three live calls and the two speakers' 30 recordings (`docs/LATENCY_RESULTS.md`, `docs/AUDIO_TEST_RESULTS.md`).
+- Text-level run: measures understanding, journey decisions, controls and language choice. Every reply is listed in `docs/TEST_CASE_REPLIES.md`. The processing times above exclude speech-to-text, the LLM and the voice.
 - Expected behaviours are hand-labelled from the brief: when the data or KB lacks an answer (e.g. FD auto-renewal, EMI bounce charges), the correct behaviour is to say so and offer a transfer, not to answer.
 - One benchmark customer is used for all cases so that results are reproducible; account-specific phrases in the test cases (e.g. 'ending 4521') don't exist in the dummy data, so the agent is expected to say it can't find that account.

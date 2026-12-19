@@ -129,6 +129,10 @@ def retrieve(query: str, k: int = 4) -> list[dict]:
 # deterministic rate tools
 # ---------------------------------------------------------------------------
 
+TENURE_RE = re.compile(r"(\d+(?:\.\d+)?|one|a|an|two|three|four|five|six|ten|ek|do|teen|एक|दो|तीन|चार|पांच|पाँच|छह|दस)\s*-?\s*"
+                       r"(years?|yrs?|साल|वर्ष|saal|months?|महीने|महीना|mahine|days?|दिन|din)\b")
+
+
 def _tenure_days(t: str) -> tuple[int | None, str | None]:
     t = norm(t)
     num_words = {"one": 1, "a": 1, "an": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "ten": 10, "ek": 1, "do": 2, "teen": 3,
@@ -470,12 +474,18 @@ def _rates_text_for(query: str) -> str:
 async def answer(llm: BaseLLM, question: str, kb_query: str | None, lang: str, own: dict[str, Any] | None = None) -> KBAnswer:
     own = own or {}
     for tool in (lambda: cc_fee_tool(question, lang, own.get("cc_variant")), lambda: min_balance_tool(question, lang), lambda: needs_tool(question, lang),
-                 lambda: loan_rate_tool(question, lang), lambda: fd_rate_tool(question, lang), lambda: savings_rate_tool(question, lang)):
+                 lambda: loan_rate_tool(question, lang), lambda: fd_rate_tool(question, lang), lambda: savings_rate_tool(question, lang),
+                 lambda: transfer_charges_tool(question, lang)):
         res = tool()
         if res:
             return res
     q = kb_query or question
     hits = retrieve(q + " " + question)
+    prod = _product_sections(question)
+    if prod:   # a named product: the LLM (and the fallback) see that product's sections first, not a look-alike's
+        title = prod[0]["title"]
+        same = [h for h in hits if h["title"] == title]
+        hits = same + [p for p in prod if p["heading"] not in {h["heading"] for h in same}]
     rates_ctx = _rates_text_for(q + " " + question)
     if not hits and len(rates_ctx) < 40:
         from app.core.templates import t as T
@@ -502,8 +512,68 @@ async def answer(llm: BaseLLM, question: str, kb_query: str | None, lang: str, o
     return _extractive(question, hits, lang)
 
 
+# what the caller asks about -> the knowledge-base section headings that answer it
+ASPECT_HEADINGS = [
+    (r"eligib|who can (open|apply)|पात्र|योग्य|eligible|kaun khol|कौन खोल", r"eligib"),
+    (r"document|kyc|डॉक्यूमेंट|दस्तावेज़|दस्तावेज|papers?", r"document|kyc"),
+    (r"\bfees?\b|charges?|फीस|चार्ज|cost", r"fee|charge"),
+    (r"locker|लॉकर", r"locker|benefit"),
+    (r"benefits?|features?|फायदे|बेनिफिट|fayde|advantages?|why should", r"benefit|feature|highlight"),
+    (r"how (do|can) i (open|apply)|apply|process|कैसे (खोल|अप्लाई)", r"apply|application|process|how to"),
+]
+
+
+def _product_sections(question: str) -> list[dict] | None:
+    """All sections of the one product the caller named (fuzzy), or None when no product is named."""
+    name = snap_product(question)
+    t = norm(question)
+    _, _, _, sections = _load()
+    titles = sorted({s["title"] for s in sections}, key=len, reverse=True)
+    pick = None
+    for title in titles:   # "AU Kisan Savings Account" <- "kisan", "3-in-1" <- "3 in 1"
+        key = norm(title).replace("au ", "").replace(" savings account", "").replace(" account", "").strip()
+        if key and (key in t or key.replace("-", " ") in t.replace("-", " ")):
+            pick = title
+            break
+    if not pick and name:
+        pick = next((x for x in titles if name.lower().split()[0] in x.lower()), None)
+    return [s for s in sections if s["title"] == pick] if pick else None
+
+
 def _extractive(question: str, hits: list[dict], lang: str, rejected: str | None = None) -> KBAnswer:
     from app.core.templates import t as T
+    prod = _product_sections(question)
+    if prod:
+        # the caller named a product: answer only from that product, from the section that matches the question
+        qn = norm(question)
+        for q_pat, h_pat in ASPECT_HEADINGS:
+            if re.search(q_pat, qn):
+                secs = [x for x in prod if re.search(h_pat, x["heading"].lower())]
+                if q_pat.startswith("locker"):
+                    secs = [x for x in prod if "locker" in x["text"].lower() or "लॉकर" in x["text"]]
+                break
+        else:
+            secs = [x for x in prod if x["heading"] == "Overview"] or prod   # "what is X?": its opening lines
+        lines = []
+        for x in secs:
+            for line in x["text"].split("\n"):
+                line = line.strip("-# ").strip()
+                if len(line) >= 15 and not line.endswith(":") and "|" not in line and line.lower() != x["heading"].lower():
+                    if q_pat_is_locker(question) and "locker" not in line.lower():
+                        continue
+                    lines.append(line)
+        if lines:
+            title = prod[0]["title"]
+            body = " ".join(l.rstrip(".") + "." for l in lines[:3])
+            prefix = "" if lang != "hi" else "हमारी जानकारी के अनुसार (अंग्रेज़ी में): "
+            return KBAnswer(f"{prefix}{title}: {body}", [f"{title} > {x['heading']}" for x in secs[:2]], "extractive",
+                            detail={"rejected_llm": rejected} if rejected else {})
+        if secs == [] and any(re.search(q, norm(question)) for q, _ in ASPECT_HEADINGS):
+            return KBAnswer(T("kb_not_found", lang), [], "not_found", detail={"offer_transfer": "customer_care", "rejected_llm": rejected})
+    elif re.search(r"document|kyc|eligib|डॉक्यूमेंट|दस्तावेज|पात्र", norm(question)):
+        # eligibility / documents differ per product: one product's line would mislead for "a savings account"
+        return KBAnswer(T("kb_not_found", lang), [], "not_found", detail={"offer_transfer": "customer_care", "rejected_llm": rejected,
+                                                                            "reason": "no product named"})
     if not hits:
         return KBAnswer(T("kb_not_found", lang), [], "not_found", detail={"offer_transfer": "customer_care", "rejected_llm": rejected})
     qt = set(_tok(question))
@@ -527,3 +597,24 @@ def _extractive(question: str, hits: list[dict], lang: str, rejected: str | None
     prefix = "" if lang != "hi" else "हमारी जानकारी के अनुसार (अंग्रेज़ी में): "
     return KBAnswer(prefix + " ".join(lines), [f"{h['title']} > {h['heading']}" for h in hits[:2]], "extractive",
                     detail={"rejected_llm": rejected} if rejected else {})
+
+
+def q_pat_is_locker(question: str) -> bool:
+    return bool(re.search(r"locker|लॉकर", norm(question)))
+
+
+def transfer_charges_tool(question: str, lang: str) -> KBAnswer | None:
+    """NEFT / IMPS / RTGS charges from the rates sheet."""
+    t = norm(question)
+    kinds = [k for k in ("neft", "imps", "rtgs") if re.search(rf"\b{k}\b|{dict(neft='एनईएफटी', imps='आईएमपीएस', rtgs='आरटीजीएस')[k]}", t)]
+    if not kinds or not re.search(r"charge|fee|cost|चार्ज|फीस|kitna|कितना|लगता|lagta|free|मुफ्त", t):
+        return None
+    _, rates, _, _ = _load()
+    tr = rates.get("transfers") or {}
+    parts = [f"{k.upper()}: {tr[k]}" for k in kinds if tr.get(k)]
+    if not parts:
+        return None
+    prefix = "" if lang != "hi" else "हमारी जानकारी के अनुसार (अंग्रेज़ी में): "
+    return KBAnswer(prefix + " ".join(parts) + (" These are the current charges, in effect since 23 April 2026." if lang != "hi"
+                                                else " ये 23 अप्रैल 2026 से लागू मौजूदा चार्ज हैं।"),
+                    ["rates-at-a-glance > transfers"], "tool", detail={"tool": "transfer_charges"})
