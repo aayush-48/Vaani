@@ -17,6 +17,16 @@ Deployed on Google Cloud Run: **https://vaani-402980568376.asia-south1.run.app**
 - `/monitor`, `/agent`, `/dashboard` and `/audit/<call_id>` are for bank staff and ask for a login (credentials provided separately).
 - The service sleeps when idle, so the first call after a quiet period takes a little longer to connect.
 
+> [!WARNING]
+> **The live server runs on a free Groq API key with a daily request limit.** Speech-to-text and the LLM both use it,
+> and heavy testing can use up the day's quota. When that happens, Vaani may stop understanding what you say, keep
+> asking you to repeat, or keep offering to transfer you to an agent. That's the quota running out, not how Vaani
+> normally behaves. The limit resets every 24 hours.
+>
+> **Suggestion:** if the live server behaves like this, run Vaani on your own machine with your own API key (a free
+> key from [console.groq.com](https://console.groq.com) works). Follow [Quick start](#quick-start-laptop-no-gpu)
+> below and put the key in `.env` as `LLM_API_KEY`; speech-to-text uses the same key.
+
 ## How a call flows
 
 | Step | What happens |
