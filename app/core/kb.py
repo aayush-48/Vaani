@@ -366,7 +366,7 @@ NEEDS = [
      {"en": "If you can't keep a minimum balance, two accounts fit: the AU Digital Savings Account can be opened as a zero-balance account fully online with Video KYC using Aadhaar and PAN, and the BSBDA basic savings account has no minimum balance and no maintenance charges. Both suit first-time customers.",
       "hi": "अगर आप मिनिमम बैलेंस नहीं रख सकते, तो दो अकाउंट सही रहेंगे: AU डिजिटल सेविंग्स अकाउंट ज़ीरो बैलेंस पर, आधार और पैन से वीडियो KYC द्वारा पूरी तरह ऑनलाइन खुल जाता है, और BSBDA बेसिक सेविंग्स अकाउंट में कोई मिनिमम बैलेंस या मेंटेनेंस चार्ज नहीं है। दोनों पहली बार बैंक अकाउंट खोलने वालों के लिए सही हैं।"},
      ["AU Digital Savings Account", "AU BSBDA Savings Account"]),
-    (r"salary.*(account|suit)|सैलरी.*(अकाउंट|सही|suitable)",
+    (r"(salary|salaried|सैलरी|सेलरी).*(account|suit|best|अकाउंट|खाता|सही|बेहतर)|(account|अकाउंट|खाता|which|कौन ?सा|kaun ?sa).*(salary|salaried|सैलरी|सेलरी)",
      {"en": "Two options from our accounts: the Vikaas account can be kept at zero balance if at least 5,000 rupees is credited every month, and is meant for annual income below 5 lakh; the Value account needs an average monthly balance of 5,000 to 10,000 rupees and comes with a Visa Gold debit card. The right one depends on your profile.",
       "hi": "हमारे दो विकल्प हैं: विकास अकाउंट में हर महीने कम से कम 5,000 रुपये क्रेडिट होने पर ज़ीरो बैलेंस रखा जा सकता है, और यह 5 लाख से कम सालाना आय वालों के लिए है; वैल्यू अकाउंट में 5,000 से 10,000 रुपये का एवरेज मंथली बैलेंस रखना होता है और इसके साथ वीज़ा गोल्ड डेबिट कार्ड मिलता है। सही विकल्प आपकी प्रोफ़ाइल पर निर्भर करेगा।"},
      ["AU Vikaas Savings Account", "AU Value Savings Account"]),
@@ -383,6 +383,21 @@ NEEDS = [
       "hi": "रेट शीट में लोन के रेट अधिकतम 'up to' रेट हैं, और आपका असली रेट अप्रूवल के समय आपकी प्रोफ़ाइल के आधार पर तय होता है। डिपॉज़िट के रेट अवधि पर और इस पर निर्भर करते हैं कि आप सीनियर सिटीज़न हैं या नहीं।"},
      ["rates-at-a-glance"]),
 ]
+# "which savings account suits me?": no single product fits everyone, so name the options and what each needs
+SAVINGS_CHOICE = (r"(which|kaun ?sa|kaunsa|कौन ?सा|कौनसा|best|बेहतर|अच्छा|सही|suit|recommend).*(savings|saving|सेविंग|account|अकाउंट|खाता)"
+                  r"|(savings|saving|सेविंग|account|अकाउंट|खाता).*(best|बेहतर|अच्छा|सही रहेगा|suit|recommend)")
+SAVINGS_CHOICE_NOT = r"rate|interest|ब्याज|रेट|\bfd\b|deposit|loan|लोन|card|कार्ड|charge|fee|फीस|document|डॉक्यूमेंट|eligib|पात्र|locker|लॉकर|nri|senior|सीनियर|kid|child|बच्च"
+SAVINGS_CHOICE_ANS = {
+    "en": "It depends on the balance you usually keep and your monthly income. In short: the Digital Savings Account can be opened "
+          "at zero balance, fully online; the Vikaas account stays at zero balance if at least 5,000 rupees is credited every month; "
+          "the Value account needs an average monthly balance of 5,000 to 10,000 rupees; and the Royale account, for an average "
+          "monthly balance of 1 lakh rupees or 20 lakh in fixed deposits, adds benefits like airport lounge visits. "
+          "Which one you're eligible for depends on your profile; an executive can check that for you.",
+    "hi": "यह इस पर निर्भर करता है कि आप आमतौर पर कितना बैलेंस रखते हैं और आपकी मंथली इनकम कितनी है। संक्षेप में: डिजिटल सेविंग्स "
+          "अकाउंट ज़ीरो बैलेंस पर पूरी तरह ऑनलाइन खुल जाता है; विकास अकाउंट में हर महीने कम से कम 5,000 रुपये क्रेडिट होने पर "
+          "ज़ीरो बैलेंस रखा जा सकता है; वैल्यू अकाउंट में 5,000 से 10,000 रुपये का एवरेज मंथली बैलेंस रखना होता है; और रॉयल "
+          "अकाउंट, 1 लाख रुपये एवरेज मंथली बैलेंस या 20 लाख की FD पर, एयरपोर्ट लाउंज जैसे फ़ायदे देता है। आप किसके लिए पात्र हैं, "
+          "यह आपकी प्रोफ़ाइल पर निर्भर करता है; हमारे एग्ज़ीक्यूटिव इसे चेक कर सकते हैं।"}
 CARD_BENEFITS = r"(card|कार्ड).*(online (shopping|purchase)|शॉपिंग|cashback|reward|benefit)|online shopping.*card|online shopping ज्यादा"
 
 
@@ -394,6 +409,10 @@ def needs_tool(text: str, lang: str) -> KBAnswer | None:
     for pat, ans, src in NEEDS:
         if re.search(pat, t):
             return KBAnswer(ans["hi" if lang == "hi" else "en"], src, "tool", detail={"tool": "needs"})
+    if re.search(SAVINGS_CHOICE, t) and not re.search(SAVINGS_CHOICE_NOT, t):
+        return KBAnswer(SAVINGS_CHOICE_ANS["hi" if lang == "hi" else "en"],
+                        ["AU Digital Savings Account", "AU Vikaas Savings Account", "AU Value Savings Account", "AU Royale Savings Account"],
+                        "tool", detail={"tool": "needs", "need": "savings_choice"})
     return None
 
 

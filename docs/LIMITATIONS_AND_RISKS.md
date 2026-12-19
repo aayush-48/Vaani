@@ -31,8 +31,53 @@
   SQLite files. Traffic is HTTPS on Cloud Run, secrets are in Secret Manager, numbers are masked in logs and the
   console, and OTP digits never reach logs or the LLM. A bank deployment would use an encrypted managed database
   and key management.
-- **Single process.** Sessions live in memory; horizontal scaling needs a shared session/handoff store and
-  a media server (e.g. LiveKit) for many concurrent calls.
+- **Single instance.** Sessions live in memory and the deployment runs one instance; see "Scale readiness" below.
+
+## Scale readiness
+
+**What is in place now**
+- Cloud Run, 1 instance (2 vCPU, 4 GiB), up to 40 calls per instance, with session affinity so a call stays on one
+  instance. It sleeps when idle (min-instances 0) and can be kept warm (`deploy/cloudrun.sh warm`).
+- Each call is independent: its state lives in its own session, and the bank, policy and audit code are shared
+  without cross-talk (tested: parallel calls stay separate and a card is blocked once, `tests/test_resilience.py`).
+- Every provider (speech-to-text, LLM, voice) is swappable in `.env`, so heavier load can move to a paid or
+  self-hosted service without code changes.
+
+**What limits it today**
+- **No load test yet.** How many simultaneous calls one instance carries hasn't been measured. Voicing replies on
+  the CPU (2–4 s per new sentence) is the likely limit, probably a handful of calls at once, not 40.
+- **Local SQLite per instance.** Call logs, the audit trail and caller memory live on the instance, so they are not
+  shared between instances and are lost when an instance restarts.
+- **Free-tier API limits.** The Groq free tier allows 100 LLM requests a day, about a dozen calls. When it runs
+  out, Vaani keeps working on the rules alone, with lower understanding.
+
+**What would change for many calls**
+1. Move the reporting database and caller memory to a managed database (Postgres, e.g. Cloud SQL or RDS) and
+   in-flight handoffs to a shared store (e.g. Redis), then allow more instances.
+2. Voice replies on a GPU or with a streaming voice service, which removes the main latency and capacity limit.
+3. Use a paid speech-to-text and LLM tier (or self-host them) with rate limits sized to call volume.
+4. Connect to telephony through a media server or SIP gateway (e.g. LiveKit) instead of the browser phone.
+5. Load-test with recorded calls (`bench/audio_live.py` already streams recordings as calls) and set the
+   per-instance call limit from the result.
+
+## Indicative cost
+
+Estimated from the 3 final live calls (average 4.6 minutes, about 8 LLM requests with about 10,800 tokens in
+and 540 out, and about 16 speech-to-text requests per call) and public list prices in USD. Prices change; check
+them before budgeting.
+
+| Part | Price used | Per call |
+|---|---|---|
+| Understanding (gpt-oss-20b on Groq) | $0.075 per million tokens in, $0.30 out (some sources list $0.17 / $0.36) | about $0.001–0.002 |
+| Speech to text (Whisper large-v3-turbo on Groq) | $0.04 per audio hour, billed at least 10 s per request | about $0.002 |
+| Voice (Kokoro on the same server) | no API cost; included in the server below | – |
+| Server (Cloud Run, 2 vCPU + 4 GiB, CPU always allocated) | about $0.000018 per vCPU-second and $0.000002 per GiB-second (Tier 1 list price) ≈ $0.16 an hour | $0.003 (4 calls sharing an instance) to $0.012 (one call alone) |
+| **Total** | | **about $0.007–0.016 per call, roughly ₹0.6–1.4** |
+
+- **Per 10,000 calls a month:** about $70–160 in usage.
+- **Keeping one instance always on** (no cold start): about $115 a month on its own, before any calls.
+- **In sleep mode** (current setting) the server costs only while calls are running.
+- Not included: telephony (per-minute carrier charges), a managed database, monitoring and staff time.
 
 ## Risks and mitigations
 

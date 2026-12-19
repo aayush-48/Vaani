@@ -9,10 +9,13 @@ Measured on real calls to the final Cloud Run deployment (revision vaani-00011, 
 | **Response time, spoken turns** | **2241 ms** | 7704 ms | 8891 ms |
 | Speech-to-text (Groq Whisper large-v3-turbo) | 202 ms | 264 ms | 307 ms |
 | Understanding, bank lookup and answer (LLM + rules + tools) | 490 ms | 608 ms | 784 ms |
+| Backend wait: bank lookups (25, simulated bank on the same server) | 0 ms | 0 ms | 0 ms |
 | Response time, keypad entries | 16 ms | 3522 ms | 3610 ms |
 | Time to first response (call connected to greeting sent) | 2 ms | 2 ms | 2 ms |
 
 Turns answered within 1 second: 11 of 30; within 1.5 seconds: 12 of 30. A short filler ("One moment, let me check") covered the wait on 0 turn(s) where the answer took longer.
+
+Backend wait is near zero because the simulated bank runs on the same server. Every lookup's time is in the audit trail (`system_call` events), a lookup that hangs is cut off after 6 seconds with an offer to retry or transfer, and the console's failure drills can slow the bank down or make it fail to show this. A real core-banking API would add its own response time to the understanding step.
 
 ## Where the time goes
 
@@ -96,9 +99,9 @@ The two speakers' recordings (`bench/recordings/`, sentences from Test Cases.doc
 | Understanding, bank lookup and answer | 192 ms | 526 ms | 680 ms |
 | Reply starting with a pre-generated sentence (11) | 451 ms | 765 ms | 897 ms |
 | Reply starting with a live-voiced sentence (7) | 3756 ms | 5630 ms | 6787 ms |
-| **Caller's side: last word to first sound, all 30 replies** | **1854 ms** | 2269 ms | 2582 ms |
+| **Caller's side: last word to first sound, all 30 replies** | **1853 ms** | 2269 ms | 2582 ms |
 
-Server timings exist for 18 of the 30 recordings: the server writes a turn's timing after the whole reply has been voiced, and on single-recording cases the test script ended the call before that. **From the caller's side** (the test laptop: from the last audio frame of the recording to the first sound of Vaani's reply arriving, so including the 0.7 s end-of-speech wait and the network) every recording was measured: median **1854 ms**, 90th percentile 2269 ms, worst 2582 ms (30 replies). That first sound is a short cached "Right." / "जी।" when the answer itself is still being voiced.
+Server timings exist for 18 of the 30 recordings: the server writes a turn's timing after the whole reply has been voiced, and on single-recording cases the test script ended the call before that. **From the caller's side** (the test laptop: from the last audio frame of the recording to the first sound of Vaani's reply arriving, so including the 0.7 s end-of-speech wait and the network) every recording was measured: median **1853 ms**, 90th percentile 2269 ms, worst 2582 ms (30 replies). That first sound is a short cached "Right." / "जी।" when the answer itself is still being voiced.
 
 | Caller's language | Spoken turns (server timing) | Median response |
 |---|---|---|

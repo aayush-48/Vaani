@@ -192,8 +192,20 @@ def main() -> None:
     ap.add_argument("--recordings", help="glob of the recordings run's call logs (bench/latency_calls_audio/*.json)")
     ap.add_argument("--where", default="the Cloud Run deployment (asia-south1, 2 vCPU, Kokoro TTS)")
     a = ap.parse_args()
-    rows, greet = turns(load(a))
+    calls = load(a)
+    rows, greet = turns(calls)
     out = report(rows, greet, a.where)
+    bank = [e["payload"]["latency_ms"] for evs in calls.values() for e in evs
+            if e.get("type") == "system_call" and isinstance(e.get("payload"), dict) and e["payload"].get("latency_ms") is not None]
+    if bank:   # backend wait: the bank lookups themselves, shown on their own (they are inside "understanding" above)
+        anchor = "| Response time, keypad entries |"
+        out = out.replace(anchor, f"| Backend wait: bank lookups ({len(bank)}, simulated bank on the same server) | "
+                                  f"{pct(bank, .5)} ms | {pct(bank, .9)} ms | {max(bank)} ms |\n" + anchor, 1)
+        out = out.replace("\n## Where the time goes",
+                          "\nBackend wait is near zero because the simulated bank runs on the same server. Every lookup's time is in the "
+                          "audit trail (`system_call` events), a lookup that hangs is cut off after 6 seconds with an offer to retry or "
+                          "transfer, and the console's failure drills can slow the bank down or make it fail to show this. A real core-banking "
+                          "API would add its own response time to the understanding step.\n\n## Where the time goes", 1)
     if a.recordings:
         rec = argparse.Namespace(server=None, ids=[], files=[a.recordings], local=False)
         rrows, _ = turns(load(rec))

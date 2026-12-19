@@ -49,3 +49,28 @@ def test_what_is_a_product_and_a_named_loan_product():
 def test_documents_without_a_product_does_not_quote_one_product():
     _, r = ask("What documents are needed to open a savings account?")
     assert "Kids" not in r.text
+
+
+# product recommendations: name the options and say the terms depend on the caller's profile
+RECO = [
+    ("Which account is best for a salary person?", ["Vikaas", "Value", "profile"]),
+    ("Which savings account is best for a salaried person?", ["Vikaas", "Value"]),
+    ("Which account should I open?", ["Digital Savings", "Vikaas", "Value", "Royale", "profile"]),
+    ("मेरे लिए कौन सा सेविंग अकाउंट बेहतर रहेगा?", ["डिजिटल", "विकास", "वैल्यू", "रॉयल", "प्रोफ़ाइल"]),
+    ("Mujhe zero balance account chahiye, kaunsa sahi rahega?", ["डिजिटल", "BSBDA"]),
+    ("मुझे ऐसा कार्ड चाहिए जिसमें लाउंज एक्सेस हो", ["रॉयल", "लाउंज"]),
+]
+
+
+def test_recommendations_answer_without_verification_and_name_the_options():
+    import asyncio
+    from tests.helpers import fresh, run
+    for q, must in RECO:
+        fresh()
+        conv, out = asyncio.run(run([q]))
+        assert conv.stage not in ("auth_name", "auth_last4"), q
+        for m in must:
+            assert m in out[-1].text, (q, m, out[-1].text)
+    fresh()
+    conv, out = asyncio.run(run(["Which savings account is best for a salaried person?"]))
+    assert "term deposit" not in out[-1].text.lower()

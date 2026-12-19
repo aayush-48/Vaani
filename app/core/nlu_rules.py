@@ -252,7 +252,9 @@ STRONG_KB = [r"\boptions?\b", r"ऑप्शन", r"\bsuit(s|able)?\b", r"सह
              r"\bsafely\b", r"सुरक्षित", r"which (account|card|fd|savings|deposit)\b.*\b(would|should|suit|best|better|offers?|gives?)", r"कौन सा (account|अकाउंट|card|कार्ड).*(सही|बेहतर|अच्छा)",
              r"opening my first", r"पहली बार", r"\bprofile\b", r"depend", r"fixed for everyone", r"सभी के लिए", r"documents? (would be )?required", r"i need a .* loan",
              r"what deposit options", r"कौन से deposit", r"how do i open", r"lounge access without", r"which card offers", r"offers? (lounge|benefits)",
-             r"कौन सा card (है|बेहतर)", r"benefits देता", r"lounge access वाला"]
+             r"कौन सा card (है|बेहतर)", r"benefits देता", r"lounge access वाला",
+             r"zero balance (account|अकाउंट|खाता)", r"ज़ीरो बैलेंस (account|अकाउंट|खाता)", r"जीरो बैलेंस (account|अकाउंट|खाता)",
+             r"(जिसमें|जिसमे|jisme|jismein|wala|वाला).*(लाउंज|lounge)", r"(लाउंज|lounge) (access|एक्सेस) (हो|ho)\b"]
 CORRECTION_SPLIT = re.compile(r"(?:\.|,|;)?\s*(?:sorry,? i meant|i mean|i meant|actually,?|no,? sorry|नहीं,? sorry|नहीं,|नही,|\bnahi,|\bno,|sorry,)\s*", re.I)
 
 
