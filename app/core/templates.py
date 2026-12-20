@@ -343,6 +343,26 @@ T: dict[str, dict[str, str]] = {
         "en": "Your {kind} card ending {last4} is already temporarily blocked, so nothing more is needed. If you'd like, I can block it permanently instead.",
         "hi": "आपका {kind} कार्ड, एंडिंग {last4}, पहले से टेम्पररी ब्लॉक है, इसलिए कुछ और करने की ज़रूरत नहीं है। आप चाहें तो मैं इसे परमानेंट ब्लॉक कर सकती हूँ।",
     },
+    "already_temp_blocked_offer": {
+        "en": "Your {kind} card ending {last4} is already temporarily blocked, so no one can use it. Would you like me to unblock it? If the card is lost for good, I can block it permanently instead.",
+        "hi": "आपका {kind} कार्ड, एंडिंग {last4}, पहले से टेम्पररी ब्लॉक है, इसलिए इसे कोई इस्तेमाल नहीं कर सकता। क्या मैं इसे अनब्लॉक कर दूँ? अगर कार्ड हमेशा के लिए खो गया है, तो मैं इसे परमानेंट ब्लॉक भी कर सकती हूँ।",
+    },
+    "dc_active": {
+        "en": "Your debit card ending {last4} is active, it isn't blocked.",
+        "hi": "आपका डेबिट कार्ड, एंडिंग {last4}, एक्टिव है, यह ब्लॉक नहीं है।",
+    },
+    "still_temp_blocked": {
+        "en": "Yes, it's still temporarily blocked. Shall I unblock it?",
+        "hi": "जी हाँ, यह अभी भी टेम्पररी ब्लॉक है। क्या मैं इसे अनब्लॉक कर दूँ?",
+    },
+    "card_active_status": {
+        "en": "Your {kind} card ending {last4} is active, it isn't blocked. Would you like me to block it?",
+        "hi": "आपका {kind} कार्ड, एंडिंग {last4}, एक्टिव है, यह ब्लॉक नहीं है। क्या मैं इसे ब्लॉक कर दूँ?",
+    },
+    "clarify_stuck": {
+        "en": "I'm sorry, I don't think I'm getting this right. Shall I connect you to an executive who can help?",
+        "hi": "माफ़ कीजिए, लगता है मैं ठीक से समझ नहीं पा रही। क्या मैं आपको किसी एग्ज़ीक्यूटिव से जोड़ दूँ जो मदद कर सकें?",
+    },
     "already_perm_blocked": {
         "en": "Your {kind} card ending {last4} is already permanently blocked.",
         "hi": "आपका {kind} कार्ड, एंडिंग {last4}, पहले से परमानेंट ब्लॉक है।",

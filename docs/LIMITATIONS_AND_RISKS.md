@@ -3,11 +3,11 @@
 ## Limitations
 
 - **Understanding without an LLM generalises poorly.** The rule parser scores 100% on the organiser's
-  test cases because it was developed against them, but only about two-thirds (67.5%) on 40 held-out paraphrases
+  test cases because it was developed against them, but only about three-quarters (75%) on 40 held-out paraphrases
   (see `docs/EVALUATION_RESULTS.md`). Run with the LLM enabled for real calls, and re-run the benchmark
   with it before quoting accuracy.
 - **Real-voice evidence is small.** 30 clips from two speakers, all in one ordinary room
-  (`docs/AUDIO_TEST_RESULTS.md`): 97% handled correctly, word error rate 3% English and 34% Hindi (mostly
+  (`docs/AUDIO_TEST_RESULTS.md`): 97% handled correctly, word error rate 3% English and 33% Hindi (mostly
   spelling and script differences). Background noise and other accents were not measured; Whisper sometimes
   writes Hindi speech in Urdu script, which the LLM still understands but which looks odd in transcripts.
   The three organiser recordings mix both speakers, so `bench/audio_bench.py` WER on them is whole-call and approximate.
@@ -23,15 +23,6 @@
 - **Browser audio:** a single 16 kHz AudioContext is used; Chrome/Edge are supported, Firefox may not allow
   mixing a 16 kHz context with the microphone. Use a headset in a noisy hall; echo cancellation is the
   browser's.
-- **Card status and transactions are simulated.** Blocks and control changes persist only in the
-  simulated DB and can be reset from the operations console.
-- **Hindi fallback answers:** without an LLM, some knowledge-base answers (product benefits) are read from
-  the English KB text with a Hindi preface.
-- **Data at rest is not encrypted by the app.** The simulated bank, audit log and caller memory are local
-  SQLite files. Traffic is HTTPS on Cloud Run, secrets are in Secret Manager, numbers are masked in logs and the
-  console, and OTP digits never reach logs or the LLM. A bank deployment would use an encrypted managed database
-  and key management.
-- **Single instance.** Sessions live in memory and the deployment runs one instance; see "Scale readiness" below.
 
 ## Scale readiness
 

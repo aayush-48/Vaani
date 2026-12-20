@@ -96,6 +96,7 @@ class Conversation:
         t0 = time.perf_counter()
         self.stats["turns"] += 1
         self._turn_nlu = None
+        self._turn_text = text or ""
         sensitive_stage = self.stage in ("auth_otp", "auth_last4", "auth_mobile")
         tl = detect(text, stt_lang) if text else None
         if tl and tl.label != "unknown":
@@ -206,13 +207,34 @@ class Conversation:
             audit.log(self.call_id, "csat", {"unclear": text[:60], "llm_intent": nlu.intent})
             return self._csat_retry(lang)
 
+        if st == "continuity_q" and self.continuity_item:
+            ci = self.continuity_item
+            # "Thank you" / "okay" is not an answer to "Are you calling about that?": ask it again (Whisper also invents it)
+            bare_thanks = re.fullmatch(r"\W*(thank you( so much| very much)?|thanks|ok(ay)?|hmm+|achha|accha|theek hai|धन्यवाद|शुक्रिया|ठीक है)\W*", norm(text))
+            if (nlu.intent in ("thanks", "ack") or bare_thanks) and not yes_no(text):
+                audit.log(self.call_id, "continuity", {"kept_question": True, "heard": text[:40]})
+                topic = ci.get("topic_" + lang) or ci.get("topic_en", "")
+                return Reply(lang=lang, texts=[t("continuity", lang, date=fmt_date(ci["date"], lang), topic=topic)])
+            # "what's the status?" / "is it already blocked?" about the blocked card: the status, whatever the LLM read
+            if ci.get("type") == "card_blocked_temporary" and _asks_card_status(text):
+                return await self._offer_answer("yes", lang, nlu)
+        og = (self.offer or {}).get("goal") if st == "deferred_offer" else None
+        if og is not None and og.intent in ("card_unblock", "card_block") and _asks_card_status(text):
+            # "it's already blocked, right?" is a question, not a yes to "shall I unblock it?": answer it again
+            self.stage, self.offer = "normal", None
+            return await self._run_goal(NLUResult("card_block", 0.8, {"card_kind": og.entities.get("card_kind")}), lang)
         if st in ("offer", "continuity_q", "deferred_offer") and nlu.intent in ("yes", "no", "unknown", "thanks", "selection", "cancel", "goodbye") or \
                 (st in ("offer", "continuity_q", "deferred_offer") and yes_no(text) and nlu.intent not in PERSONAL | {"kb_question", "transfer_request"}):
             ans = "no" if nlu.intent in ("cancel", "goodbye", "thanks") else (yes_no(text) or nlu.entities.get("answer"))
             if ans:
                 return await self._offer_answer(ans, lang, nlu)
         if st == "clarify" and self.clarify:
-            escape = nlu.intent in ("transfer_request", "frustration", "goodbye", "cancel", "kb_question", "security_injection", "third_party_request")
+            escape = nlu.intent in ("transfer_request", "frustration", "goodbye", "cancel", "kb_question", "security_injection", "third_party_request") \
+                or (self.clarify.get("kind") == "block_mode" and _asks_card_status(text))
+            if escape and self.clarify.get("kind") == "block_mode" and _asks_card_status(text):
+                g = self.clarify["goal"]
+                self.stage, self.clarify = "normal", None
+                return await self._run_goal(g, lang)
             if not escape and (self._clarify_extract(text) or nlu.intent in ("selection", "unknown", "yes")
                                or (nlu.intent == self.clarify["goal"].intent and any(v for v in nlu.entities.values()))):
                 return await self._clarify_answer(text, nlu, lang)
@@ -255,6 +277,9 @@ class Conversation:
                 r.texts.append(t("disclosure", lang))
                 self.disclosed = True
             if self.policy.auth.level < 2:
+                if intent in ("debit_card_info", "card_block") and _asks_card_status(text):
+                    nlu.entities.setdefault("aspect", "status")      # keep "is my card blocked?" through verification
+                    nlu.entities["asks_status"] = True
                 self.goal = nlu
                 return await self._start_auth(r, lang)
             return await self._run_goal(nlu, lang, r)
@@ -896,6 +921,14 @@ class Conversation:
             return
         c = cards[0]
         a = nlu.entities.get("aspect", "controls")
+        if c["status"] == "TEMP_BLOCKED" and a != "variant":
+            r.texts.append(self._blocked_status_line(lang, "debit", c["last4"]))
+            self.stage, self.offer = "deferred_offer", {"kind": "deferred", "goal": NLUResult("card_unblock", 0.9, {"card_kind": "debit"})}
+            self.checked.append("debit card status")
+            self.outcomes.append("answered")
+            return
+        if c["status"] == "ACTIVE" and (a == "status" or nlu.entities.get("asks_status") or _asks_card_status(getattr(self, "_turn_text", ""))):
+            r.texts.append(t("dc_active", lang, last4=c["last4"]))
         if c["status"] != "ACTIVE":
             r.texts.append(t("dc_blocked", lang, last4=c["last4"], status=w(c["status"], lang)))
         if a == "variant":
@@ -987,8 +1020,24 @@ class Conversation:
         c = cards[kind]
         if c["status"] == "PERM_BLOCKED":
             r.texts.append(t("already_perm_blocked", lang, kind=w(kind, lang), last4=c["last4"]))
+            if kind == "debit":
+                r.texts.append(t("block_next_perm", lang))
+                self._offer_transfer(r, "cards", "replacement_card")
+            self.outcomes.append("answered")
             return
         mode = nlu.entities.get("block_mode")
+        if c["status"] == "TEMP_BLOCKED" and mode != "permanent":
+            # already blocked: say so and offer the useful next step, never ask "temporary or permanent?" again
+            r.texts.append(self._blocked_status_line(lang, kind, c["last4"]))
+            self.stage, self.offer = "deferred_offer", {"kind": "deferred", "goal": NLUResult("card_unblock", 0.9, {"card_kind": kind})}
+            self.outcomes.append("answered")
+            return
+        if c["status"] == "ACTIVE" and (nlu.entities.get("asks_status") or _asks_card_status(getattr(self, "_turn_text", ""))):
+            # "is my card blocked?" / "what's the status?": answer it, then offer the block
+            r.texts.append(t("card_active_status", lang, kind=w(kind, lang), last4=c["last4"]))
+            self.stage, self.offer = "deferred_offer", {"kind": "deferred", "goal": NLUResult("card_block", 0.9, {"card_kind": kind})}
+            self.outcomes.append("answered")
+            return
         if not mode:
             nlu.entities["card_kind"] = kind
             self._ask_clarify(r, lang, "block_mode", nlu, t("which_block_mode", lang))
@@ -1185,6 +1234,18 @@ class Conversation:
 
     # ------------------------------------------------------------------ clarification / offers
     def _ask_clarify(self, r: Reply, lang: str, kind: str, goal: NLUResult, prompt: str | None) -> None:
+        # the same question on back-to-back turns: after asking twice, don't repeat it word for word a third time
+        key, turn = (kind, goal.intent), self.stats["turns"]
+        last = getattr(self, "_clarify_last", None)
+        self._clarify_n = (self._clarify_n + 1) if (last and last[0] == key and turn - last[1] <= 1) else 1
+        self._clarify_last = (key, turn)
+        if self._clarify_n >= 3:
+            self._clarify_n = 0
+            self.clarify = None
+            r.texts.append(t("clarify_stuck", lang))
+            self._offer_transfer(r, "customer_care", "clarification_loop")
+            audit.log(self.call_id, "clarification", {"kind": kind, "for_intent": goal.intent, "gave_up": True})
+            return
         self.stats["clarifications"] += 1
         self.clarify = {"kind": kind, "goal": goal}
         self.stage = "clarify"
@@ -1223,8 +1284,7 @@ class Conversation:
             elif nlu.entities.get("which") or nlu.entities.get("last4"):
                 e.update({k: v for k, v in nlu.entities.items() if k in ("which", "last4", "acct_type")})
             else:
-                r = Reply(lang=lang, texts=[t("not_understood", lang)])
-                return r
+                return self._reask(lang, t("not_understood", lang))
         elif c["kind"] == "card":
             k = _card_kind(tt, loose=True) or nlu.entities.get("card_kind")
             l4 = _last4(tt)
@@ -1233,13 +1293,13 @@ class Conversation:
             elif k:
                 e["card_kind"] = k
             else:
-                return Reply(lang=lang, texts=[t("not_understood", lang)])
+                return self._reask(lang, t("not_understood", lang))
             if _block_mode(tt) and not e.get("block_mode"):
                 e["block_mode"] = _block_mode(tt)
         elif c["kind"] == "block_mode":
             m = _block_mode(tt) or nlu.entities.get("block_mode")
             if not m:
-                return Reply(lang=lang, texts=[t("which_block_mode", lang)])
+                return self._reask(lang, t("which_block_mode", lang))
             e["block_mode"] = m
         elif c["kind"] == "channels_dir":
             ch, _ = _channels(tt)
@@ -1248,17 +1308,36 @@ class Conversation:
                 if d is None:
                     named = goal.entities.get("named_channels") or []
                     what = (" और " if lang == "hi" else " and ").join(w(x, lang) for x in named)
-                    return Reply(lang=lang, texts=[t("card_controls_on_off", lang, what=what)])
+                    return self._reask(lang, t("card_controls_on_off", lang, what=what))
                 ch = {x: d for x in goal.entities.get("named_channels") or []}
             e["changes"] = ch
             e.pop("named_channels", None)
         elif c["kind"] == "channels":
             ch, uns = _channels(tt)
             if not ch:
-                return Reply(lang=lang, texts=[t("card_controls_which", lang)])
+                return self._reask(lang, t("card_controls_which", lang))
             e["changes"], e["unsupported"] = ch, uns
         self.clarify, self.stage = None, "normal"
         return await self._run_goal(NLUResult(goal.intent, goal.confidence, e, goal.deferred_intent, goal.deferred_entities), lang)
+
+    def _blocked_status_line(self, lang: str, kind: str, last4: str) -> str:
+        """The full status the first time; a short "yes, still blocked" if the caller asks again right away."""
+        full = t("already_temp_blocked_offer", lang, kind=w(kind, lang), last4=last4)
+        short = t("still_temp_blocked", lang)
+        return short if (full in (self.last_reply or "") or short in (self.last_reply or "")) else full
+
+    def _reask(self, lang: str, prompt: str) -> Reply:
+        """The caller's reply didn't answer the pending question. Ask once more; the second miss in a row
+        stops repeating the question and offers an executive instead."""
+        c = self.clarify or {}
+        c["misses"] = c.get("misses", 0) + 1
+        if c["misses"] >= 2:
+            audit.log(self.call_id, "clarification", {"kind": c.get("kind"), "gave_up": True})
+            self.clarify, self.stage = None, "normal"
+            r = Reply(lang=lang, texts=[t("clarify_stuck", lang)])
+            self._offer_transfer(r, "customer_care", "clarification_loop")
+            return r
+        return Reply(lang=lang, texts=[prompt])
 
     async def _offer_answer(self, ans: str, lang: str, nlu: NLUResult) -> Reply:
         r = Reply(lang=lang)
@@ -1272,6 +1351,9 @@ class Conversation:
             else:   # same issue: stays open, so the next call can follow up again unless it gets settled now
                 audit.log(self.call_id, "continuity", {"answer": "yes", "item_type": item.get("type")})
             if ans == "yes":
+                if item.get("type") == "card_blocked_temporary" and _asks_card_status(getattr(self, "_turn_text", "")):
+                    return await self._run_goal(NLUResult("debit_card_info" if item.get("card_kind", "debit") == "debit" else "card_block",
+                                                          0.8, {"card_kind": item.get("card_kind"), "aspect": "status"}), lang, r)
                 if item.get("type") == "card_blocked_temporary":
                     g = NLUResult("card_unblock", 0.8, {"card_kind": item.get("card_kind")})
                     return await self._run_goal(g, lang, r)
@@ -1612,3 +1694,15 @@ def _on_off(tt: str) -> bool | None:
     off = bool(re.search(DISABLE_W, tt)) or bool(re.search(r"\b(off|band|bandh)\b|बंद|बन्द|रोक", tt))
     on = bool(re.search(ENABLE_W, tt)) or bool(re.search(r"\b(on|chalu|chaalu)\b|चालू|खोल", tt))
     return None if off == on else (not off)
+
+
+CARD_STATUS_Q = re.compile(r"\bstatus\b|already blocked|is (it|my card|the card) (still )?blocked|blocked (right|na|hai|ho gaya)|"
+                           r"isn'?t it (already )?blocked|kya (yeh |ye |mera card )?block|स्टेटस|स्थिति|ब्लॉक (है|हो गया|हुआ)|ब्लॉक है क्या")
+
+
+def _asks_card_status(text: str) -> bool:
+    """"What's the status?" / "is it already blocked?": a question about the card, not a block request."""
+    tt = norm(text or "")
+    if re.search(r"unblock|अनब्लॉक|un-block|chalu|चालू", tt):
+        return False
+    return bool(CARD_STATUS_Q.search(tt) or re.search(r"\b(is|isn'?t|was)\b.{0,25}\bblocked\b|blocked\b.{0,10}\b(right|na|kya)\b", tt))

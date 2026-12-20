@@ -9,7 +9,7 @@ from app.config import ROOT, settings
 CACHE_FILE = ROOT / "data" / "tts_cache.pkl"
 PREWARM_KEYS = ["greeting", "disclosure", "auth_needed", "auth_ask_name", "auth_name_again", "auth_ask_last4", "auth_ask_mobile",
                 "otp_sent", "otp_ok", "anything_else", "how_help", "not_understood", "not_understood_offer_transfer", "filler_check",
-                "csat_ask", "csat_retry", "csat_thanks", "savings_offer_higher", "savings_offer_other", "rates_as_of", "profile_dependent",
+                "csat_ask", "csat_retry", "still_temp_blocked", "clarify_stuck", "csat_thanks", "savings_offer_higher", "savings_offer_other", "rates_as_of", "profile_dependent",
                 "auth_name_retry", "welcome_back", "goodbye"]
 
 

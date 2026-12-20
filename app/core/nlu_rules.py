@@ -147,17 +147,28 @@ def name_key(s: str) -> str:
     return s.strip()
 
 
+NAME_FILLER = ("yes yeah ya haan haa han ji sir maam madam mam ok okay my name is its it is this i am im "
+               "mera naam hai main hoon hun bol raha rahi mai मेरा नाम है जी हाँ हां मैं हूँ बोल रहा रही")
+
+
 def name_matches(spoken: str, registered: str) -> bool:
     from difflib import SequenceMatcher
+    filler = set(name_key(NAME_FILLER).split())
     a, b = name_key(spoken), name_key(registered)
+    b_toks = set(b.split())
+    a = " ".join(tok for tok in a.split() if tok not in filler or tok in b_toks)   # "Yes ma'am, Amit" -> "amt"
     if not a:
         return False
-    if SequenceMatcher(None, a, b).ratio() >= 0.75:
-        return True
-    # accept the full registered name appearing with extra words, or first+last in any order
     toks_a, toks_b = set(a.split()), b.split()
+    # every part of the registered name must be heard (first + last, any order, extra words allowed):
+    # "Amit Mishra" must not pass for Amit Kumar just because the whole strings look alike
     hits = sum(1 for tb in toks_b if any(SequenceMatcher(None, tb, ta).ratio() >= 0.8 for ta in toks_a))
     if hits == len(toks_b):
+        return True
+    if len(toks_a) >= 2:
+        return False
+    # one spoken word: the name run together by speech-to-text ("Amitkumar")
+    if SequenceMatcher(None, a.replace(" ", ""), b.replace(" ", "")).ratio() >= 0.8:
         return True
     # first name only ("Yes ma'am, Amit"), as callers often answer: one spoken token, close to the
     # registered first name. Safe because the name is only the level-1 factor.

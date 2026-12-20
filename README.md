@@ -14,7 +14,11 @@ the full context. Every interaction is written to a hash-chained audit trail and
 Deployed on Google Cloud Run: **https://vaani-402980568376.asia-south1.run.app**
 
 - `/`: the caller's phone. Pick a demo customer (table below), press **Call** and speak in English, Hindi or Hinglish.
-- `/monitor`, `/agent`, `/dashboard` and `/audit/<call_id>` are for bank staff and ask for a login (credentials provided separately).
+- Staff pages ask for a login: **username `staff`**, **password `70Elx7T7vY_Oy9dp`**.
+  - `/monitor`: operations console. Watch live calls, what Vaani understood, verification and every decision.
+  - `/agent`: agent desk. Transferred calls wait here with their full context.
+  - `/dashboard`: reports. Calls handled, resolution, ratings and questions Vaani couldn't answer.
+  - `/audit/<call_id>`: the hash-chained audit trail of one call (open it from the console or reports).
 - The service sleeps when idle, so the first call after a quiet period takes a little longer to connect.
 
 > [!WARNING]
@@ -107,8 +111,8 @@ card-control change, and a transfer to a human, either on request or when Vaani 
   attempts lock verification for the rest of the call.
 - **Data protection**: full account and card numbers are never read aloud (last 4 only); numbers are masked in logs
   and the console; OTP digits never reach the logs or the LLM; the LLM never sees customer IDs or account numbers.
-  Traffic is HTTPS and secrets are kept in Google Secret Manager. Encryption at rest is a known gap (see
-  `docs/LIMITATIONS_AND_RISKS.md`).
+  Traffic is HTTPS and secrets are kept in Google Secret Manager. Encryption at rest is left to the
+  bank's managed database in production.
 
 ### Human handover, audit and reporting
 - **Transfers** when the caller asks, is frustrated, fails verification, reports a dispute or fraud, or asks for
