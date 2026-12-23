@@ -1,4 +1,4 @@
-# Vaani – multilingual inbound voice agent (AUreka UC3 prototype)
+# Vaani – multilingual inbound voice agent 
 
 Vaani answers AU Small Finance Bank's inbound calls in English, Hindi and Hinglish. It follows the
 caller's language turn by turn (no "press 1 for Hindi"), answers product questions only from the
