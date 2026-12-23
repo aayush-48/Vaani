@@ -9,28 +9,6 @@ the full context. Every interaction is written to a hash-chained audit trail and
 > All customer data and bank actions are simulated, built from the organiser's dummy data.
 > Responses from the mock bank carry `"simulated": true` and the UI is labelled accordingly.
 
-## Try it live
-
-Deployed on Google Cloud Run: **https://vaani-402980568376.asia-south1.run.app**
-
-- `/`: the caller's phone. Pick a demo customer (table below), press **Call** and speak in English, Hindi or Hinglish.
-- Staff pages ask for a login: **username `staff`**, **password `70Elx7T7vY_Oy9dp`**.
-  - `/monitor`: operations console. Watch live calls, what Vaani understood, verification and every decision.
-  - `/agent`: agent desk. Transferred calls wait here with their full context.
-  - `/dashboard`: reports. Calls handled, resolution, ratings and questions Vaani couldn't answer.
-  - `/audit/<call_id>`: the hash-chained audit trail of one call (open it from the console or reports).
-- The service sleeps when idle, so the first call after a quiet period takes a little longer to connect.
-
-> [!WARNING]
-> **The live server runs on a free Groq API key with a daily request limit.** Speech-to-text and the LLM both use it,
-> and heavy testing can use up the day's quota. When that happens, Vaani may stop understanding what you say, keep
-> asking you to repeat, or keep offering to transfer you to an agent. That's the quota running out, not how Vaani
-> normally behaves. The limit resets every 24 hours.
->
-> **Suggestion:** if the live server behaves like this, run Vaani on your own machine with your own API key (a free
-> key from [console.groq.com](https://console.groq.com) works). Follow [Quick start](#quick-start-laptop-no-gpu)
-> below and put the key in `.env` as `LLM_API_KEY`; speech-to-text uses the same key.
-
 ## How a call flows
 
 | Step | What happens |
